@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- A real recorded call between two voices (agent vs caller, or two agents). Black, two dust rings that move with each voice, one transcript.
+     Data: assets/data.js (window.CALL) from scripts/call_data.py; sound: assets/audio/mix.wav placed at CALL.offset (uncomment the audio tag).
+     Words appear exactly when they are spoken. No fades, no speaker cards, no pills. Set data-duration = CALL.end + 4.4 in both places. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="assets/data.js"></script>
+<style>
+  @font-face { font-family: "Aeonik"; font-weight: 400; src: url("assets/fonts/aeonikpro-regular.otf") format("opentype"); }
+  @font-face { font-family: "Aeonik"; font-weight: 500; src: url("assets/fonts/aeonikpro-medium.otf") format("opentype"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff; font-family: "Aeonik", sans-serif; }
+  #cv { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  #logo { position: absolute; left: 72px; top: 60px; width: 250px; }
+  .who { position: absolute; top: 606px; width: 640px; text-align: center; font-weight: 500; font-size: 32px; line-height: 40px; }
+  .who span { display: block; font-weight: 400; font-size: 28px; line-height: 36px; color: rgba(255,255,255,.72); }
+  #who0 { left: 330px; } #who1 { left: 950px; }
+  #chat { position: absolute; left: 260px; width: 1400px; top: 716px; bottom: 44px; overflow: hidden;
+          -webkit-mask-image: linear-gradient(180deg, transparent 10px, #000 60px); mask-image: linear-gradient(180deg, transparent 10px, #000 60px); }
+  #cin { position: absolute; left: 0; top: 0; width: 100%; padding-top: 60px; }
+  .item { margin-bottom: 18px; width: 1130px; }
+  .item.s1 { margin-left: auto; width: fit-content; max-width: 980px; }
+  .lab { font-weight: 500; font-size: 28px; line-height: 34px; margin-bottom: 2px; color: rgba(255,255,255,.75); }
+  .s1 .lab { color: #deb284; }
+  .item p { font-size: 36px; line-height: 47px; text-wrap: pretty; }
+  .w, .lab { opacity: 0; }
+  .tool { font-size: 28px; line-height: 34px; color: rgba(255,255,255,.66); width: 1300px; }
+  #title { position: absolute; left: 0; right: 0; top: 780px; text-align: center; font-weight: 500; font-size: 62px; line-height: 1.12; letter-spacing: -.018em; }
+  #end { position: absolute; left: 50%; top: 815px; width: 440px; margin-left: -220px; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="27.8" data-width="1920" data-height="1080">
+  <!-- <audio id="mix" src="assets/audio/mix.wav" data-start="3" data-duration="15" data-track-index="20" data-volume="1"></audio> -->
+  <canvas id="cv" width="1920" height="1080"></canvas>
+  <img id="logo" src="assets/logo_white_tight.png" alt="smallest.ai" />
+  <!-- say under each name what the voice is: live agent, scripted caller, recorded person -->
+  <div class="who" id="who0">Ava<span>Live voice agent</span></div>
+  <div class="who" id="who1">Daniel<span>Scripted caller</span></div>
+  <div id="chat" data-layout-allow-occlusion><div id="cin" data-layout-allow-overflow data-layout-allow-occlusion></div></div>
+  <div id="title">Can a voice agent hold its ground<br />on a disputed charge?</div>
+  <img id="end" src="assets/logo_white_tight.png" alt="smallest.ai" />
+</div>
+<script>
+  const TOTAL = 27.8, C = window.CALL, FPS = C.envFps, OFF = C.offset, CE = C.end;
+  const $ = (id) => document.getElementById(id), mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const cl = (v) => Math.max(0, Math.min(1, v)), eio = (v) => { v = cl(v); return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+
+  /* transcript: one list, in the order things happened */
+  const items = [...C.turns.map((q) => ({ t: q.t, turn: q })), ...C.tools.map((q) => ({ t: q.t, tool: q }))].sort((a, b) => a.t - b.t), WS = [], EL = [];
+  let last = -1;
+  items.forEach((q) => {
+    const el = mk("div", "item " + (q.tool ? "tool" : "s" + q.turn.side)); let lab = null; const from = WS.length;
+    if (q.tool) el.textContent = q.tool.name.replace(/_/g, " ") + "  →  " + q.tool.result;
+    else {
+      if (q.turn.side !== last) { lab = mk("div", "lab", C.sides[q.turn.side].name); el.append(lab); }
+      last = q.turn.side; const p = mk("p");
+      q.turn.words.forEach((w, i) => { const s = mk("span", "w", w[0]); p.append(s); if (i < q.turn.words.length - 1) p.append(" "); WS.push([w[1], s]); });
+      el.append(p);
+    }
+    $("cin").append(el); EL.push({ ...q, el, lab });
+  });
+
+  /* rings */
+  const g = $("cv").getContext("2d"), SR = rng(7), STARS = Array.from({ length: 700 }, () => [SR() * 1920, SR() * 1080, .6 + SR() * 1.1, .05 + SR() * .2, SR() * 6.28, .4 + SR() * 1.6]);
+  function ring(seed, n, lit) {
+    const r = rng(seed), P = [];
+    while (P.length < n) {
+      const th = r() * Math.PI * 2, f = .25 + .75 * Math.pow(.5 + .5 * Math.cos(th - lit), 1.5), halo = r() < .10;
+      if (!halo && r() > f) continue;
+      P.push({ th, d: halo ? (r() < .5 ? -.45 : .45) * Math.pow(r(), .8) : gauss(r) * (.050 + .055 * f), s: halo ? 1 + r() * .9 : 1.4 + r() * 1.5 * f,
+               a: halo ? .12 + r() * .3 : .40 + .55 * f * (.65 + .35 * r()), w: (.035 + .09 * r()) * (halo ? .6 : 1), ph: r() * 6.283, fr: .5 + r() * 1.6, k: r() });
+    }
+    return P;
+  }
+  const RINGS = [{ x: 650, P: ring(29, 11000, 2.3), col: "#fff", dir: 1, seed: 4.1 }, { x: 1270, P: ring(11, 11000, -.75), col: "#deb284", dir: -1, seed: 1.3 }];
+  function lvl(k, t) { const e = C.sides[k].env, i = (t - OFF) * FPS, j = Math.floor(i); return j < 0 || j >= e.length - 1 ? 0 : e[j] + (e[j + 1] - e[j]) * (i - j); }
+  function drawRing(R, t, L, act) {
+    const RR = 170, b = .5 + .38 * act; g.fillStyle = R.col;
+    for (const p of R.P) {
+      const th = p.th + R.dir * t * p.w + R.seed, rip = L * (.026 * Math.sin(3 * th - t * 2.2 + R.seed) + .016 * Math.sin(5 * th + t * 3.1) + .010 * Math.sin(8 * th - t * 4.6 + p.k));
+      const rr = RR * (1 + .008 * Math.sin(t * .8 + R.seed) + rip + .004 * Math.sin(t * p.fr * 2.1 + p.ph)) + p.d * RR * (1 + .22 * L * (.5 + p.k));
+      g.globalAlpha = Math.min(1, p.a * (.76 + .24 * Math.sin(t * p.fr * 2.2 + p.ph)) * b * (1 + .12 * L));
+      g.fillRect(R.x + Math.cos(th) * rr - p.s / 2, 340 + Math.sin(th) * rr - p.s / 2, p.s, p.s);
+    }
+    g.globalAlpha = 1;
+  }
+
+  let geo = null;
+  function measure() { geo = WS.map(([t, s]) => [t, s.offsetTop + s.offsetHeight]).concat(EL.filter((q) => q.tool).map((q) => [q.t, q.el.offsetTop + q.el.offsetHeight])).sort((a, b) => a[0] - b[0]); }
+  const bottom = (t) => { let b = 0; for (const q of geo) { if (q[0] > t) break; b = Math.max(b, q[1]); } return b; };
+  function draw(t) {
+    if (!geo) measure();
+    g.clearRect(0, 0, 1920, 1080); g.fillStyle = "#fff";
+    for (const s of STARS) { g.globalAlpha = s[3] * (.55 + .45 * Math.sin(t * s[5] + s[4])); g.fillRect(s[0], s[1], s[2], s[2]); }
+    [0, 1].forEach((k) => { let act = 0; C.turns.forEach((q) => { if (q.side === k) act = Math.max(act, eio(1 - Math.max(q.t - t, t - q.end - .1, 0) / .4)); });
+      drawRing(RINGS[k], t, lvl(k, t), act); $("who" + k).style.opacity = .6 + .4 * act; });
+    const e = cl((t - CE - .45) / .6);
+    $("title").style.opacity = 1 - cl((t - (OFF - .32)) / .28); $("end").style.opacity = e; $("logo").style.opacity = 1 - e; $("chat").style.opacity = 1 - cl((t - CE - .05) / .4);
+    WS.forEach(([w, s]) => { s.style.opacity = t >= w ? 1 : 0; });
+    /* scroll so the newest line is always whole; everything older dims and fades at the top edge */
+    const H = $("chat").clientHeight - 6, yA = Math.max(0, bottom(t - .3) - H), yB = Math.max(0, bottom(t) - H); let y = yB;
+    if (yA !== yB) { let tc = t; for (const q of geo) if (q[0] <= t && q[0] > t - .3 && q[1] - H > yA) { tc = q[0]; break; } y = yA + (yB - yA) * eio((t - tc) / .3); }
+    let cur = null; EL.forEach((q) => { if (q.turn && q.t <= t) cur = q; });
+    EL.forEach((q) => { const old = q !== cur, k = old ? cl((q.el.offsetTop - y - 4) / 46) : 1; q.el.style.opacity = q.tool ? (t >= q.t ? k : 0) : k * (old && q.t < t ? .45 : 1); if (q.lab) q.lab.style.opacity = t >= q.t - .1 ? 1 : 0; });
+    $("cin").style.transform = `translateY(${-y.toFixed(1)}px)`;
+  }
+  const tl = gsap.timeline({ paused: true }), P = { t: 0 };
+  tl.to(P, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(P.t) }, 0);
+  document.fonts.ready.then(() => { geo = null; draw(P.t); }); draw(0);
+  window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

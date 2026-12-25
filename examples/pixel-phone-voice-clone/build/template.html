@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Silk"; font-weight: 400; src: url("assets/fonts/silkscreen.woff2") format("woff2"); }
+      @font-face { font-family: "Silk"; font-weight: 700; src: url("assets/fonts/silkscreen-bold.woff2") format("woff2"); }
+      @font-face { font-family: "PS2P"; src: url("assets/fonts/pressstart2p.woff2") format("woff2"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1350px; overflow: hidden; background: #dfe7fb; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #dfe7fb; }
+      .fill { position: absolute; inset: 0; }
+
+      /* the illustrated phone and hands; the screen and the logo ride on top and move with them */
+      #rig { position: absolute; left: -20px; top: -180px; width: 1120px; height: 1960px; }   /* 4:5 window onto the tall plate: room above the phone, hands to the bottom edge */
+      #plate { position: absolute; left: 20px; top: 20px; width: 1080px; height: 1920px; display: block; }
+      #logo { position: absolute; left: 470px; top: 537px; width: 180px; height: 30px; background: #3163df;
+              -webkit-mask: url("assets/logo_black.png") center / contain no-repeat; mask: url("assets/logo_black.png") center / contain no-repeat; opacity: 0.92; }
+
+      /* the LCD: dark olive glass, light pixels, a faint pixel grid and the glass reflection over everything */
+      #lcd { position: absolute; left: 379px; top: 592px; width: 360px; height: 253px; border-radius: 8px; overflow: hidden; background: #3a3f35; color: #cfdcaa;
+             font-family: "Silk", monospace; image-rendering: pixelated; }
+      #grid { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 3px); pointer-events: none; }
+      #shine { position: absolute; inset: 0; background: linear-gradient(120deg, transparent 0 46%, rgba(255,255,255,0.07) 46% 66%, transparent 66%); pointer-events: none; }
+      .sc { position: absolute; inset: 0; padding: 18px 20px; opacity: 0; }
+      .row { display: flex; justify-content: space-between; align-items: center; font-family: "PS2P"; font-size: 14px; line-height: 1; }
+      .big { font-size: 30px; line-height: 1.05; font-weight: 700; }
+      .mid { font-size: 25px; line-height: 1.12; }
+      .cur { display: inline-block; width: 14px; height: 24px; background: #cfdcaa; vertical-align: -3px; margin-left: 4px; }
+      .px { position: absolute; left: 20px; right: 20px; display: flex; align-items: flex-end; justify-content: space-between; }
+      .px i { display: block; width: 12px; height: 0; background: repeating-linear-gradient(0deg, #cfdcaa 0 8px, transparent 8px 10px); }
+      .blocks { position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; gap: 4px; }
+      .blocks i { flex: 1; height: 14px; background: rgba(207,220,170,0.18); }
+      #snake { position: absolute; left: 20px; top: 70px; width: 320px; height: 120px; }
+      #snake i { position: absolute; width: 10px; height: 10px; background: #cfdcaa; }
+      .dot { display: inline-block; width: 12px; height: 12px; background: #cfdcaa; margin-right: 10px; vertical-align: -1px; }
+      #ln { position: absolute; left: 20px; right: 20px; top: 54px; }
+      #ln .w { opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="@TOTAL@" data-width="1080" data-height="1350">
+      <audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="@TOTAL@" data-track-index="30" data-volume="1"></audio>
+      <div id="stage" class="fill clip" data-start="0" data-duration="@TOTAL@" data-track-index="3">
+        <div id="rig">
+          <img id="plate" src="assets/plate.jpg" alt="" />
+          <div id="logo"></div>
+          <div id="lcd">
+            <div id="s0" class="sc"><div class="big" id="ttl"></div></div>
+            <div id="s1" class="sc">
+              <div class="row"><span id="rec"><b class="dot"></b>Rec</span><span id="clk">0:00</span></div>
+              <div class="px" id="w1" style="top: 46px; height: 150px;"></div>
+              <div class="blocks" id="b1"></div>
+            </div>
+            <div id="s2" class="sc">
+              <div class="row"><span id="cl">Cloning</span><span id="pc">0%</span></div>
+              <div id="snake"></div>
+              <div class="mid" id="ready" style="position:absolute; left:20px; right:20px; top:96px; opacity:0;">Clone ready</div>
+            </div>
+            <div id="s3" class="sc">
+              <div class="row"><span>Clone</span><span id="secs"></span></div>
+              <div id="ln"></div>
+              <div class="px" id="w3" style="bottom: 18px; height: 40px;"></div>
+            </div>
+            <div id="s4" class="sc">
+              <div class="mid" style="margin-top: 36px;">Voice cloning by</div>
+              <div class="big" style="margin-top: 10px;">smallest.ai</div>
+              <div class="row" style="margin-top: 26px; justify-content: flex-start;">Lightning v3.1 Pro</div>
+            </div>
+            <div id="grid"></div><div id="shine"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const $ = (s) => document.querySelector(s);
+      const D = @DATA@, S = D.S, TOTAL = D.total, CL0 = D.cl0, CL1 = D.cl1, END = D.end;
+      const mk = (cls, text, tag) => { const e = document.createElement(tag || "span"); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+      /* pixel bars: columns of square blocks, height from the real loudness */
+      const cols = (box, n) => { const a = []; for (let i = 0; i < n; i++) { const c = mk("", "", "i"); $(box).append(c); a.push(c); } return a; };
+      const W1 = cols("#w1", 20), W3 = cols("#w3", 20);
+      const SH = W1.map((_, i) => { const u = (i - 9.5) / 9.5; return 0.4 + 0.6 * Math.exp(-u * u * 2); });
+      const B1 = cols("#b1", 16);
+      /* the snake: a path that winds back and forth across the screen, getting longer as the clone is built */
+      const PATH = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 32; c++) PATH.push([r % 2 ? 31 - c : c, r * 3]);
+      for (let r = 0; r < 3; r++) PATH.splice((r + 1) * 32 + r * 2, 0, [r % 2 ? 0 : 31, r * 3 + 1], [r % 2 ? 0 : 31, r * 3 + 2]);
+      const SN = PATH.map(([x, y]) => { const e = mk("", "", "i"); e.style.left = x * 10 + "px"; e.style.top = y * 10 + "px"; e.style.opacity = 0; $("#snake").append(e); return e; });
+
+      const P = { t: 0 };
+      function draw() {
+        const t = P.t, f = Math.floor(t * 30);
+        $("#rig").style.transform = `translate(${Math.sin(t * 0.9) * 3}px, ${Math.sin(t * 1.3) * 4}px) rotate(${Math.sin(t * 0.7) * 0.25}deg)`;
+        const env = (k) => (f - k >= 0 && f - k < D.env.length ? D.env[f - k] : 0);
+        const q = (h) => Math.round(h / 10) * 10;   /* heights snap to whole blocks */
+        W1.forEach((c, i) => (c.style.height = q(10 + 140 * Math.min(1, 1.7 * env(Math.abs(i - 10) % 3)) * SH[i]) + "px"));
+        W3.forEach((c, i) => (c.style.height = q(10 + 30 * Math.min(1, 1.7 * env(Math.abs(i - 10) % 3)) * SH[i]) + "px"));
+        const pr = Math.max(0, Math.min(1, (t - S.sample) / D.D.sample));
+        B1.forEach((b, i) => (b.style.background = i < Math.round(pr * 16) ? "#cfdcaa" : "rgba(207,220,170,0.18)"));
+        $("#clk").textContent = "0:" + String(Math.min(D.secs, Math.floor(pr * D.secs + (pr >= 1 ? 0 : 0.0001)))).padStart(2, "0");
+        $("#rec .dot").style.opacity = Math.floor(t * 2) % 2 ? 0.25 : 1;
+        const cp = Math.max(0, Math.min(1, (t - CL0) / (CL1 - CL0 - 0.3)));
+        const len = Math.round(cp * SN.length);
+        SN.forEach((e, i) => (e.style.opacity = i < len ? 1 : 0));
+        $("#pc").textContent = Math.round(cp * 100) + "%";
+      }
+
+      function build() {
+        $("#secs").textContent = D.secs + " sec";
+        tl.to(P, { t: TOTAL, duration: TOTAL, ease: "none" }, 0);
+        const show = (id, on, off) => { tl.set(id, { opacity: 1 }, on); if (off != null) tl.set(id, { opacity: 0 }, off); };
+
+        /* 0. typed out, a letter at a time, cursor blinking */
+        const TITLE = D.title;
+        const ttl = $("#ttl"), letters = [];
+        [...TITLE].forEach((ch) => { const e = mk("", ch); e.style.opacity = 0; ttl.append(e); letters.push(e); });
+        const cur = mk("cur"); ttl.append(cur);
+        letters.forEach((e, i) => tl.set(e, { opacity: 1 }, 0.15 + i * 0.035));
+        for (let k = 0; k < 6; k++) tl.set(cur, { opacity: k % 2 ? 1 : 0 }, 1.6 + k * 0.25);
+        show("#s0", 0, S.sample - 0.15);
+
+        /* 1. the original is recorded: eight seconds */
+        show("#s1", S.sample - 0.15, CL0);
+
+        /* 2. cloning */
+        show("#s2", CL0, CL1 + 0.75);
+        tl.set(["#snake", "#cl", "#pc"], { opacity: 0 }, CL1 - 0.1);
+        tl.set("#ready", { opacity: 1 }, CL1 - 0.1);
+
+        /* 3. the clone talks; each word appears as it is said */
+        show("#s3", CL1 + 0.75, END);
+        D.lines.forEach((ln, k) => {
+          const box = mk("mid", "", "div"); box.style.position = "absolute"; box.style.left = 0; box.style.right = 0; box.style.top = 0; if (ln.W.length > 10) box.style.fontSize = "21px"; $("#ln").append(box);
+          ln.W.forEach((w, i) => { const e = mk("w", w[0]); box.append(e); if (i < ln.W.length - 1) box.append(document.createTextNode(" ")); tl.set(e, { opacity: 1 }, ln.t + w[1]); });
+          if (k < D.lines.length - 1) tl.set(box, { opacity: 0 }, D.lines[k + 1].t - 0.12);
+        });
+
+        /* 4. sign-off on the screen */
+        show("#s4", END + 0.2, null);
+
+        draw(); tl.eventCallback("onUpdate", draw);
+        window.__timelines["main"] = tl; tl.seek(0);
+      }
+      document.fonts.ready.then(build);
+    </script>
+  </body>
+</html>

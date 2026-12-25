@@ -1,0 +1,15 @@
+{
+  "cards": [
+    {"wav": "takes/heteronyms.wav", "words": "takes/heteronyms.json", "voice": "Nolan", "title": "Heteronyms",
+     "text": "The invalid's insurance was invalid, so the wind wound the bandage around the wound.",
+     "hard": [1, 4, 7, 8, 13], "note": "Same spelling, different word: invalid and invalid, wound and wound."},
+    {"wav": "takes/abbreviations.wav", "words": "takes/abbreviations.json", "voice": "Ellie", "title": "Abbreviations",
+     "text": "Dr. St. James lives on St. James St., not St. James Ave.",
+     "hard": [0, 1, 5, 7, 9, 11], "note": "St. is Saint before a name and Street after one."},
+    {"wav": "takes/names.wav", "words": "takes/names.json", "voice": "Spencer", "title": "Names",
+     "text": "Siobhan flew from Worcester to Leicester, then met Joaquin and Xavier in Greenwich.",
+     "hard": [0, 3, 5, 8, 10, 12], "note": "Six names nobody says the way they are spelled."}
+  ],
+  "cta": {"wav": "takes/cta.wav", "words": "takes/cta.json", "first_line_words": 6,
+          "text": "Write a sentence Lightning can't say. Drop it in the comments, and Lightning will reply."}
+}

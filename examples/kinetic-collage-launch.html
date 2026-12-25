@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="assets/gradient-bg.js"></script>
+    <script src="assets/halftone.js"></script>
+    <script src="assets/timeline.js"></script>
+    <script src="assets/spec.js"></script>
+    <style>
+      @font-face { font-family: "Aeonik"; font-weight: 400; src: url("assets/fonts/aeonikpro-regular.otf") format("opentype"); }
+      @font-face { font-family: "Aeonik"; font-weight: 500; src: url("assets/fonts/aeonikpro-medium.otf") format("opentype"); }
+      :root { --ink: #14161c; --paper: #f3f2ee; --sky: #b4e0ff; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      body { font-family: "Aeonik", sans-serif; font-weight: 400; color: #fff; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; }
+      #stage { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+      .scene { position: absolute; inset: 0; }
+      .bgl { position: absolute; left: -40px; top: -40px; width: 2000px; height: 1160px; }
+      .bgl canvas { width: 100%; height: 100%; display: block; }
+      #grain { background-image: url("assets/grain.png"); background-size: 512px 512px; mix-blend-mode: overlay; opacity: 0; pointer-events: none; position: absolute; inset: 0; }
+      .mw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.2em; margin-bottom: -0.2em; }
+      .mi { display: inline-block; white-space: pre; will-change: transform; }
+      .cap { font-weight: 500; font-size: 20px; letter-spacing: 0; white-space: nowrap; }
+      .sky { color: var(--sky); font-weight: 500; }
+
+      /* white page, one wide world, camera pans right */
+      #paperA { position: absolute; left: -40px; top: -40px; width: 2000px; height: 1160px; background: var(--paper); overflow: hidden; }
+      #camW { position: absolute; left: 40px; top: 40px; width: 1920px; height: 1080px; transform-origin: 50% 50%; }
+      #camA { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .pw { position: absolute; line-height: 1.05; letter-spacing: -0.045em; color: var(--ink); white-space: nowrap; font-weight: 400; transform-origin: 50% 50%; }
+      .pw i { font-style: normal; display: inline-block; opacity: 0; white-space: pre; }
+      .tile { position: absolute; opacity: 0; transform-origin: 50% 50%; }
+      .tile .sh { position: absolute; left: 0; top: 0; border-radius: 6px; }
+      .tile img { position: absolute; display: block; filter: drop-shadow(0 26px 30px rgba(20,30,60,0.22)); }
+
+      /* intro */
+      #s2 .c { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; }
+      #i1 { top: 318px; font-size: 66px; color: rgba(255,255,255,0.9); letter-spacing: -0.025em; }
+      #i2 { top: 408px; font-size: 206px; font-weight: 500; letter-spacing: -0.05em; line-height: 1.05; word-spacing: 0.06em; }
+      #orbwrap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; }
+      #orb { position: absolute; left: 770px; top: 240px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #ffffff 0%, #d7ecff 30%, #7db6ff 62%, #1c4fd6 100%); box-shadow: 0 0 0 5px rgba(255,255,255,0.06), 0 0 90px 18px rgba(125,182,255,0.42), inset 0 0 40px rgba(255,255,255,0.35); }
+      .ring { position: absolute; left: 960px; top: 430px; border: 1.3px solid rgba(255,255,255,0.28); border-radius: 50%; transform: translate(-50%, -50%); }
+      #sub { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-size: 62px; letter-spacing: -0.03em; white-space: nowrap; }
+
+      /* names */
+      #h3 { position: absolute; left: 0; right: 0; top: 440px; text-align: center; font-size: 118px; letter-spacing: -0.035em; white-space: nowrap; color: rgba(255,255,255,0.92); }
+      .easy { position: absolute; left: 1080px; top: 620px; font-size: 80px; letter-spacing: -0.03em; opacity: 0; color: rgba(255,255,255,0.7); white-space: nowrap; transform-origin: 0 60%; }
+      .nbig { position: absolute; left: 0; right: 0; top: 400px; text-align: center; font-size: 150px; font-weight: 500; letter-spacing: -0.05em; line-height: 1.1; white-space: nowrap; opacity: 0; }
+      .nbig i { font-style: normal; display: inline-block; opacity: 0; white-space: pre; }
+      .nwho { position: absolute; left: 0; right: 0; top: 345px; text-align: center; color: rgba(255,255,255,0.75); opacity: 0; display: flex; justify-content: center; align-items: center; gap: 12px; }
+      .nwho::before, #wd::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff, #bfe0ff 45%, #3d7bff 100%); box-shadow: 0 0 14px rgba(125,182,255,0.7); }
+
+      /* demo (minimal) */
+      #wd { position: absolute; left: 0; right: 0; top: 300px; display: flex; justify-content: center; align-items: center; gap: 12px; color: rgba(255,255,255,0.75); opacity: 0; }
+      #sent { position: absolute; left: 260px; top: 360px; width: 1400px; font-size: 76px; line-height: 1.28; letter-spacing: -0.035em; text-align: center; }
+      #sent .wd { display: inline-block; opacity: 0; margin-right: 0.24em; color: rgba(255,255,255,0.5); }
+      #sent .wd.en { color: #fff; font-weight: 500; }
+      #demolabel { position: absolute; left: 0; right: 0; bottom: 58px; text-align: center; font-size: 24px; color: rgba(255,255,255,0.78); opacity: 0; }
+
+      #s5t { position: absolute; left: 0; right: 0; top: 0; height: 1080px; display: flex; align-items: center; justify-content: center; font-size: 84px; letter-spacing: -0.04em; white-space: nowrap; font-weight: 500; }
+
+      /* dictionary (minimal) */
+      #dh { position: absolute; left: 0; right: 0; top: 296px; text-align: center; color: rgba(255,255,255,0.6); opacity: 0; }
+      .dc { position: absolute; top: 370px; width: 520px; height: 300px; border-radius: 26px; border: 1.5px solid rgba(255,255,255,0.2); opacity: 0; overflow: hidden;
+        background: radial-gradient(120% 140% at 12% 8%, rgba(120,190,255,0.5), transparent 58%), radial-gradient(110% 130% at 92% 100%, rgba(30,80,220,0.75), transparent 62%), rgba(8,18,60,0.6); }
+      .dc .w { position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-size: 78px; font-weight: 500; letter-spacing: -0.04em; }
+      .dc .p { position: absolute; left: 0; right: 0; top: 176px; text-align: center; font-size: 56px; letter-spacing: -0.03em; color: var(--sky); }
+      .dc .k { position: absolute; right: 24px; top: 22px; width: 34px; height: 34px; color: var(--sky); opacity: 0; }
+      #sv { position: absolute; left: 810px; top: 742px; width: 300px; height: 74px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.5); opacity: 0; }
+      #sv span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 36px; font-weight: 500; letter-spacing: -0.02em; border-radius: 13px; }
+      #sv2 { background: #fff; color: #0a1a55; opacity: 0; } #sv2 svg { width: 28px; height: 28px; }
+      #calls { position: absolute; left: 0; right: 0; top: 880px; display: flex; justify-content: center; gap: 90px; }
+      .cl { display: flex; align-items: center; gap: 14px; font-size: 46px; letter-spacing: -0.03em; color: rgba(255,255,255,0.75); opacity: 0; }
+      .cl svg { width: 38px; height: 38px; color: var(--sky); }
+
+      #s7 .c { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; }
+      #c1 { top: 372px; font-size: 76px; color: rgba(255,255,255,0.85); letter-spacing: -0.035em; }
+      #c2 { top: 452px; font-size: 176px; font-weight: 500; letter-spacing: -0.05em; line-height: 1.05; color: #fff; word-spacing: 0.06em; }
+      #c3 { top: 650px; font-size: 76px; color: rgba(255,255,255,0.85); letter-spacing: -0.035em; }
+      #viz { position: absolute; inset: 0; }
+      #endlogo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; }
+      #endlogo img { width: 700px; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="@TOTAL@" data-width="1920" data-height="1080">
+@AUDIO@
+      <div id="stage" class="clip" data-start="0" data-duration="@TOTAL@" data-track-index="3">
+        <div id="lm" class="bgl"><canvas id="meshM" width="960" height="540"></canvas></div>
+        <div id="lh" class="bgl"><canvas id="ht" width="1920" height="1080"></canvas></div>
+        <canvas id="meshC" width="960" height="540"></canvas>
+        <div id="orbwrap"><div class="ring" id="r1" style="width:520px;height:520px"></div><div class="ring" id="r2" style="width:700px;height:700px"></div><div class="ring" id="r3" style="width:900px;height:900px"></div><div id="orb"></div></div>
+
+        <div id="s2" class="scene"><div id="i1" class="c"></div><div id="i2" class="c"></div></div>
+        <div id="sub"></div>
+        <div id="s3" class="scene"><div id="h3"></div></div>
+        <div id="s4" class="scene"><div id="wd" class="cap">Lightning · Kaitlyn</div><div id="sent"></div></div>
+        <div id="s5" class="scene"><div id="s5t"></div></div>
+        <div id="s6" class="scene"><div id="dh" class="cap">Pronunciation dictionary</div><div id="cards"></div>
+          <div id="sv"><span id="sv1">Save</span><span id="sv2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Saved</span></div>
+          <div id="calls"></div></div>
+        <div id="s7" class="scene"><div id="c1" class="c"></div><div id="c2" class="c"></div><div id="c3" class="c"></div></div>
+        <canvas id="viz" width="1920" height="1080"></canvas>
+        <div id="demolabel" class="cap">Demo audio · Lightning v3.1 Pro</div>
+        <div id="paperA"><div id="camW"><div id="camA"></div></div></div>
+      </div>
+      <div id="grain" class="clip" data-start="0" data-duration="@TOTAL@" data-track-index="5"></div>
+      <div id="endlogo" class="clip" data-start="0" data-duration="@TOTAL@" data-track-index="7"><img src="assets/logo.png" alt="smallest.ai" /></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const $ = (s) => document.querySelector(s);
+      const TL = window.TL, S = TL.S, C = TL.cues, W = TL.words, DUR = TL.dur, TOTAL = TL.total, SC = TL.sc;
+      const mk = (cls, text, tag) => { const e = document.createElement(tag || "span"); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const SVGNS = "http://www.w3.org/2000/svg";
+      const check = () => { const s = document.createElementNS(SVGNS, "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2.6"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5"); s.append(p); return s; };
+      function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      const wabs = (clip, i) => S[clip] + W[clip][i].s;
+
+      const P = { t: 0, mA: 0, hr: 1700, mr: 0, mo: 0, ho: 1, orb: 0, mi: 0.34, hue: 0 };
+      const bgC = GradientBG.create($("#meshC"), { colors: ["#03080f", "#0a2f7a", "#2a74d6", "#9ccbff"], stops: [0, 0.4, 0.55, 1.0], mode: "contours", speed: 4.2, light: false });
+      const bgM = GradientBG.create($("#meshM"), { colors: ["#02050f", "#071a70", "#1a48c4", "#4a86e0"], mode: "mesh", speed: 2.8, light: false });
+      const HT = Halftone.create($("#meshC"), $("#ht"), { cell: 7 });
+      $("#meshC").style.cssText = "position:absolute;left:-5000px;top:0";
+
+      const VZ = $("#viz").getContext("2d");
+      const CLIPS = ["d1", "d2", "d3", "d4", "b5"];
+      const CFG = { d1: [610, 700, 705, 54], d2: [610, 700, 705, 54], d3: [610, 700, 705, 54], d4: [460, 1000, 830, 40] };
+      function frame(k, t) {
+        const sp = window.SPEC[CLIPS.indexOf(k)].spec, f = clamp((t - S[k]) * 30, 0, sp.length - 1), a = Math.floor(f), b = Math.min(sp.length - 1, a + 1), m = f - a;
+        return (i) => sp[a][i] * (1 - m) + sp[b][i] * m;
+      }
+      const level = (k, t) => { const g = frame(k, t); let s = 0; for (let i = 0; i < 36; i++) s += g(i); return s / 36; };
+      function drawViz(t) {
+        VZ.clearRect(0, 0, 1920, 1080);
+        for (const k of ["d1", "d2", "d3", "d4"]) {
+          const end = S[k] + DUR[k]; if (t < S[k] - 0.05 || t > end + 0.45) continue;
+          const decay = t > end ? 1 - (t - end) / 0.45 : 1, g = frame(k, Math.min(t, end)), [x0, w, cy, mx] = CFG[k], NB = 45, c = 22, pitch = w / NB;
+          for (let i = 0; i < NB; i++) {
+            const v = g(Math.min(35, Math.round(Math.abs(i - c) / c * 33))), h = Math.max(4, Math.pow(Math.max(0, v) * 1.25, 0.85) * mx * 2) * decay + 3;
+            VZ.globalAlpha = 0.9; VZ.fillStyle = "#dff0ff"; VZ.beginPath(); VZ.roundRect(x0 + i * pitch + pitch * 0.34, cy - h / 2, pitch * 0.32, h, 2); VZ.fill();
+          }
+        }
+      }
+      function drawCam(t) {
+        const x = Math.sin(t * 0.41) * 10 + Math.sin(t * 1.03) * 2, y = Math.cos(t * 0.33) * 8, r = Math.sin(t * 0.23) * 0.18, s = 1.02 + 0.03 * (t / TOTAL);
+        $("#stage").style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${s.toFixed(4)})`;
+      }
+      const COLS = 24, ROWS = 15, CW = 80, CH = 72;
+      const mkTH = (seed, dir) => { const R = rng(seed), a = []; for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) a.push(clamp((dir > 0 ? c / (COLS - 1) : 1 - c / (COLS - 1)) * 0.6 + R() * 0.4, 0, 1)); return a; };
+      const THrev = mkTH(7, -1);
+      function drawMosaic() {
+        const el = $("#paperA");
+        if (P.mA <= 0) { el.style.clipPath = "none"; return; }
+        if (P.mA >= 1) { el.style.clipPath = "path('M0 0Z')"; return; }
+        let d = "", i = 0; for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++, i++) if (!(P.mA >= THrev[i])) d += `M${40 + c * CW} ${40 + r * CH}h${CW}v${CH}h-${CW}Z`;
+        el.style.clipPath = `path("${d || "M0 0Z"}")`;
+      }
+      function draw() {
+        bgC.draw(P.t, 0.95); bgM.draw(P.t, P.mi); HT.draw(1);
+        $("#lh").style.clipPath = `circle(${P.hr.toFixed(1)}px at 1000px 470px)`; $("#lh").style.opacity = P.ho;
+        $("#lm").style.clipPath = `circle(${P.mr.toFixed(1)}px at 1000px 470px)`; $("#lm").style.opacity = P.mo; $("#lm").style.filter = `hue-rotate(${P.hue.toFixed(1)}deg)`;
+        const lv = P.orb > 0 ? level("b5", clamp(P.t, S.b5, S.b5 + DUR.b5)) : 0; $("#orb").style.transform = `scale(${(1 + lv * 0.22).toFixed(4)})`;
+        drawMosaic(); drawFly(P.t); drawViz(P.t); drawCam(P.t);
+      }
+      tl.to(P, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: draw }, 0);
+
+      function maskWords(host, words, opts) {
+        opts = opts || {};
+        return words.map((o) => { const m = mk("mw"), i = mk("mi", o.w + " "); if (opts.cls && opts.cls(o.w)) i.className += " " + opts.cls(o.w); m.append(i); host.append(m); tl.set(i, { yPercent: 108 }, 0); tl.to(i, { yPercent: 0, duration: opts.dur || 0.8, ease: "expo.out" }, Math.max(0.05, o.t - 0.04)); return i; });
+      }
+      const spoken = (clip, from, to) => W[clip].slice(from, to).map((w) => ({ w: w.w, t: S[clip] + w.s }));
+      const out = (el, t, dur, y) => tl.to(el, { opacity: 0, y: y === undefined ? -30 : y, filter: "blur(10px)", duration: dur || 0.5, ease: "power3.in" }, t);
+      const hit = (a, b, pad) => !(a.x + a.w + pad < b.x || b.x + b.w + pad < a.x || a.y + a.h + pad < b.y || b.y + b.h + pad < a.y);
+
+      /* ---------- the opening: a fly-through of the sentence ---------- */
+      const LINES = ["b1", "b2", "b3", "b4"];
+      const F = 1000, V = 820, FLY = [];
+      const SHAPE = { phone: "#cfe1ff", headset: "#e2e1dc", badge: "#cfe1ff", car: "#2f6bff", bag: "#2f6bff", tower: "#e2e1dc", card: "#cfe1ff", qr: "#e2e1dc", doc: "#2f6bff", handset: "#cfe1ff", bull: "#e2e1dc", chart: "#e2e1dc" };
+      const ENT = { name: 1, "name,": 1, brand: 1, company: 1, "company,": 1, "they're": 0, abbreviation: 1, "mid-sentence.": 1, caller: 1, drops: 1, off: 1, "off.": 1, wrong: 1 };
+      const fade = (d) => (d > 1250 ? 0 : d > 600 ? (1250 - d) / 650 : d > -120 ? 1 : d > -560 ? (d + 560) / 440 : 0);
+      const tfade = (d) => (d > 1700 ? 0 : d > 1100 ? (1700 - d) / 600 : d > -150 ? 1 : d > -700 ? (d + 700) / 550 : 0);
+      const gfade = (d) => (d > 2900 ? 0 : d > 2000 ? (2900 - d) / 900 : d > -300 ? 1 : d > -900 ? (d + 900) / 600 : 0);
+      function drawFly(t) {
+        if (t > 13.6) return;
+        const cz = V * t, swx = Math.sin(t * 0.55) * 60, swy = Math.cos(t * 0.43) * 34;
+        for (const it of FLY) {
+          const d = it.ez - cz, op = it.kind === "word" ? fade(d) : it.kind === "tile" ? tfade(d) : gfade(d);
+          if (op <= 0) { if (it.on) { it.e.style.opacity = 0; it.on = false; } continue; }
+          const sc = F / (F + d), x = 960 + (it.ex - 960 - swx) * sc, y = 540 + (it.ey - 540 - swy) * sc + (it.fy || 0);
+          let o = op * (it.base || 1), pop = 1, extra = "";
+          if (it.kind === "word") { o *= 0.1 + 0.9 * it.act; pop = 1.16 - 0.16 * it.act; const col = it.ent && it.act > 0.5 ? "#2252e0" : "#14161c"; if (col !== it.col) { it.e.style.color = col; it.col = col; } }
+          if (it.kind === "tile") { extra = ` perspective(900px) rotateY(${(Math.sin(t * 1.1 + it.ph) * 16).toFixed(1)}deg) rotateZ(${((it.rot || 0) + (it.ring ? Math.sin(t * 28) * 5 * (t > 0.5 && t < 2.7 ? 1 : 0) : 0)).toFixed(1)}deg)`; }
+          it.e.style.opacity = o.toFixed(3); it.on = true; it.e.style.zIndex = Math.round(20000 - d);
+          it.e.style.transform = `translate(${(x - it.w / 2).toFixed(1)}px,${(y - it.h / 2).toFixed(1)}px) scale(${(sc * pop).toFixed(4)})${extra}`;
+        }
+      }
+      function buildPage() {
+        const world = $("#camA"), R = rng(23); let k = 0;
+        const bands = [-240, 240, 0], sideOf = {}, bandOf = {};
+        LINES.forEach((clip) => W[clip].forEach((wd, i) => {
+          const raw = wd.w, key = raw.toLowerCase(); const ent = !!ENT[key] ; const e = mk("pw", raw, "div"); e.style.fontSize = (ent ? 200 : 168) + "px"; e.style.fontWeight = ent ? 500 : 400; world.append(e);
+          const w = e.offsetWidth, h = e.offsetHeight, sgn = k % 2 ? 1 : -1; sideOf[clip + i] = sgn; bandOf[clip + i] = bands[k % 3];
+          const it = { e, w, h, kind: "word", ent, act: 0, ex: clamp(960 + sgn * (120 + R() * 200), w / 2 + 50, 1920 - w / 2 - 50), ey: 540 + bands[k % 3] + (R() - 0.5) * 30, ez: V * (S[clip] + wd.s), col: "" }; if (k === 0) it.act = 1; k++;
+          e.style.cssText += ";left:0;top:0;opacity:0"; FLY.push(it);
+          if (k > 1) tl.to(it, { act: 1, duration: 0.4, ease: "expo.out" }, Math.max(0.02, S[clip] + wd.s - 0.06));
+        }));
+        const SIDE = { phone: [1, 720, -80], headset: [-1, 760, 160], badge: [1, 780, 140], car: [-1, 780, -110], bag: [1, 740, 180], tower: [-1, 790, 130], card: [1, 740, -100], qr: [-1, 770, 140], doc: [1, 780, 110], handset: [-1, 760, -70], bull: [1, 770, 160], chart: [-1, 750, -120] };
+        const tiles = {};
+        TL.tiles.forEach((tt, n) => {
+          const AN = { phone: "b10", headset: "b11", badge: "b17", car: "b22", bag: "b23", tower: "b24", card: "b32", qr: "b33", doc: "b33", handset: "b40", bull: "b45", chart: "b47" }; const sg = -(sideOf[AN[tt.id]] || 1), dx = 720 + R() * 130, dy = -(bandOf[AN[tt.id]] || 0) * 0.55 + (R() - 0.5) * 120, s = 300, e = mk("tile", "", "div"), sh = mk("sh", "", "div"), im = document.createElement("img");
+          sh.style.cssText = `width:${s}px;height:${s}px;background:${SHAPE[tt.id]}`; im.src = "assets/cut/" + tt.id + ".png"; im.style.cssText = `width:${Math.round(s * 1.3)}px;height:${Math.round(s * 1.3)}px;left:${Math.round(s * 0.38)}px;top:${Math.round(s * 0.26)}px`;
+          e.append(sh, im); const cw = Math.round(s * 1.68), ch = Math.round(s * 1.56); e.style.cssText += `left:0;top:0;width:${cw}px;height:${ch}px;opacity:0`; world.append(e);
+          const it = { e, w: cw, h: ch, kind: "tile", ex: 960 + sg * dx + (R() - 0.5) * 80, ey: 540 + dy, ez: V * tt.cue + 520, ph: n * 1.7, rot: (R() - 0.5) * 8, ring: tt.id === "phone" };
+          FLY.push(it); tiles[tt.id] = it;
+        });
+        /* soft sky blobs far behind, for depth */
+        for (let g = 0; g < 7; g++) { const e = mk("", "", "div"); e.style.cssText = `position:absolute;left:0;top:0;width:900px;height:900px;border-radius:50%;opacity:0;background:radial-gradient(circle, ${g % 2 ? "rgba(143,197,255,0.85)" : "rgba(47,107,255,0.42)"}, rgba(143,197,255,0) 66%)`; world.append(e); FLY.push({ e, w: 900, h: 900, kind: "glow", base: 0.9, ex: 300 + R() * 1320, ey: 160 + R() * 760, ez: V * (0.5 + g * 2.0) + 900 }); }
+        return { tiles };
+      }
+
+      function build() {
+        /* ============ the opening ============ */
+        const pg = buildPage(), wrap = $("#camW");
+        tl.to(pg.tiles.handset, { fy: 1500, duration: 0.9, ease: "power3.in" }, C.drop - 0.02);
+        tl.to(wrap, { y: 1000, rotation: 7, duration: 0.95, ease: "power3.in" }, C.drop + 0.12);
+        tl.to(P, { mA: 1, duration: 1.0, ease: "none", onUpdate: draw }, SC.mos3 + 0.1);
+        tl.to("#grain", { opacity: 0.2, duration: 0.8 }, SC.mos3);
+
+        /* ============ Introducing (tighter) ============ */
+        maskWords($("#i1"), [{ w: "Introducing", t: wabs("b5", 0) }], { dur: 1.0 });
+        maskWords($("#i2"), [{ w: "Lightning", t: wabs("b5", 1) }, { w: "v3.1", t: wabs("b5", 2) + 0.05 }, { w: "Pro", t: wabs("b5", 3) }], { dur: 1.1 });
+        tl.fromTo("#s2", { scale: 1.0 }, { scale: 1.1, duration: 5.6, ease: "none" }, SC.mos3 + 0.9);
+        out("#s2", SC.irisOpen + 0.05, 0.3, -20);
+        const sub = ["Our", "text-to-speech", "model", "now", "optimized", "for", "entities."];
+        maskWords($("#sub"), sub.map((w, i) => ({ w, t: wabs("b5", 4 + i) })), { dur: 0.85, cls: (w) => (w === "entities." ? "sky" : "") });
+        out("#sub", SC.irisOpen + 0.05, 0.3, -16);
+        tl.fromTo(P, { mr: 0 }, { mr: 1700, duration: 1.15, ease: "power2.inOut", onUpdate: draw }, SC.irisOpen);
+        tl.set(P, { mo: 1 }, SC.irisOpen);
+        tl.to(P, { ho: 0.5, duration: 1.4, ease: "sine.inOut", onUpdate: draw }, SC.irisOpen + 1.0);
+
+        /* ============ "Entities like names" + "Easy" as a background ad-lib ============ */
+        maskWords($("#h3"), spoken("b6a", 0, 3).map((o, i) => ({ w: ["Entities", "like", "names"][i], t: o.t })), { dur: 0.9, cls: (w) => (w === "names" ? "sky" : "") });
+        const easyT = S.b6e + 0.02, s3 = $("#s3");
+        const easy = (op, sc, dx, lag, blur) => { const e = mk("easy", "Easy", "div"); s3.append(e); tl.fromTo(e, { opacity: 0, scale: 0.92, filter: "blur(6px)" }, { opacity: op, scale: sc, x: dx, filter: `blur(${blur}px)`, duration: 0.7, ease: "expo.out" }, easyT + lag); tl.to(e, { opacity: 0, duration: 0.5 }, S.d1 - 0.4 + lag * 0.4); return e; };
+        easy(0.62, 1.0, 0, 0, 0); easy(0.22, 1.18, 40, 0.16, 2); easy(0.1, 1.38, 90, 0.34, 5);
+        tl.to("#h3", { opacity: 0, y: -40, filter: "blur(10px)", duration: 0.4, ease: "power3.in" }, S.d1 - 0.4);
+
+        /* ============ names: one clean moment each ============ */
+        const names = [["Siobhan Nguyen", "Lightning · Sophie", "d1", 0], ["Rohan Mehta", "Lightning · Sam", "d2", -12], ["Emily Carter", "Lightning · Blake", "d3", 6]];
+        names.forEach(([nm, who, k, hue], n) => {
+          const big = mk("nbig", "", "div"); [...nm].forEach((ch) => big.append(mk("", ch, "i"))); s3.append(big);
+          const w = mk("nwho cap", who, "div"); s3.append(w);
+          const t0 = S[k] - 0.1, span = Math.min(0.5, DUR[k] * 0.6);
+          tl.set(big, { opacity: 1 }, t0 - 0.02);
+          [...big.children].forEach((l, j) => tl.fromTo(l, { opacity: 0, y: 22, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "expo.out" }, t0 + (j / big.children.length) * span));
+          tl.fromTo(w, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, t0);
+          tl.fromTo(big, { scale: 1.05 }, { scale: 1.0, duration: 1.2, ease: "power2.out" }, t0);
+          tl.to(P, { hue: hue, duration: 0.5, onUpdate: draw, ease: "sine.inOut" }, t0);
+          if (n < 2) tl.to([big, w], { opacity: 0, y: -36, filter: "blur(10px)", duration: 0.28, ease: "power3.in" }, S[k] + DUR[k] + 0.06);
+          else tl.to([big, w], { opacity: 0, y: -36, filter: "blur(10px)", duration: 0.4, ease: "power3.in" }, S.d4 - 0.55);
+        });
+        tl.to(P, { hue: 0, duration: 0.6, onUpdate: draw }, S.d4 - 0.5);
+        tl.to("#demolabel", { opacity: 1, duration: 0.6 }, S.d1 - 0.1);
+        tl.fromTo("#s3", { scale: 1.0 }, { scale: 1.07, duration: 6.4, ease: "none" }, SC.irisOpen + 0.3);
+
+        /* ============ the demo line: just type and a thin waveform ============ */
+        tl.fromTo("#wd", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, S.d4 - 0.4);
+        tl.fromTo("#s4", { scale: 1.0 }, { scale: 1.06, duration: 6.4, ease: "none" }, S.d4 - 0.4);
+        const sentW = [["Hi", 0], ["Siobhan,", 1], ["your", 2], ["Hyundai", 3], ["order", 4], ["is", 5], ["confirmed.", 6], ["Payment", 7], ["came", 8], ["through", 9], ["UPI,", 10], ["and", 11], ["your", 12], ["NACH", 13], ["mandate", 14], ["is", 15], ["active.", 16]];
+        const ent = { 1: 1, 3: 1, 10: 1, 13: 1 }, sent = $("#sent");
+        sentW.forEach(([w, i]) => { const e = mk("wd" + (ent[i] ? " en" : ""), w); sent.append(e); tl.fromTo(e, { opacity: 0, y: 20, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, S.d4 + W.d4[i].s - 0.05); });
+        tl.to("#demolabel", { opacity: 0, duration: 0.3 }, S.d4 + DUR.d4 - 0.05);
+        tl.to("#sent,#wd", { opacity: 0, y: -24, filter: "blur(10px)", duration: 0.35, ease: "power3.in" }, S.d4 + DUR.d4 - 0.05);
+        tl.to(P, { mi: 0.3, duration: 0.8, onUpdate: draw }, SC.toBlack);
+
+        /* ============ said the way people say them ============ */
+        maskWords($("#s5t"), spoken("b10", 0, 6).map((o, i) => ({ w: ["Said", "the", "way", "people", "say", "them."][i], t: o.t })), { dur: 0.95 });
+        out("#s5", S.b11 - 0.3, 0.4);
+
+        /* ============ dictionary: three soft cards ============ */
+        tl.to(P, { mi: 0.42, duration: 1.0, onUpdate: draw }, S.b11 - 0.4);
+        tl.to("#dh", { opacity: 1, duration: 0.6 }, S.b11 + 0.1);
+        tl.fromTo("#s6", { scale: 1.0 }, { scale: 1.05, duration: 6.0, ease: "none" }, S.b11);
+        const cards = $("#cards");
+        [["Siobhan", "shivawn", 120], ["Nguyen", "win", 700], ["NACH", "natch", 1280]].forEach(([a, b, x], i) => {
+          const c = mk("dc", "", "div"); c.style.left = x + "px"; const k = mk("k", "", "div"); k.append(check()); c.append(mk("w", a, "div"), mk("p", "→ " + b, "div"), k); cards.append(c);
+          tl.fromTo(c, { opacity: 0, y: 40, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "expo.out" }, wabs("b11", [2, 4, 6][i]));
+          tl.to(k, { opacity: 1, duration: 0.4 }, C.save + 0.38 + i * 0.12);
+        });
+        tl.fromTo("#sv", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, C.save - 0.5);
+        tl.to("#sv", { scale: 0.94, duration: 0.1, ease: "power2.out" }, C.save + 0.12).to("#sv", { scale: 1, duration: 0.35, ease: "back.out(2)" }, C.save + 0.22);
+        tl.to("#sv2", { opacity: 1, duration: 0.25 }, C.save + 0.3);
+        const callsHost = $("#calls");
+        [1, 2, 3].forEach((n) => { const c = mk("cl", "", "div"); c.append(document.createTextNode("Call " + n), check()); callsHost.append(c); tl.fromTo(c, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, C.every + 0.2 + (n - 1) * 0.3); });
+        out("#s6", S.b12 - 0.35, 0.5);
+
+        /* ============ close (tight) ============ */
+        tl.to(P, { mi: 0.38, duration: 0.8, onUpdate: draw }, S.b12 - 0.3);
+        maskWords($("#c1"), spoken("b12", 0, 3).map((o, i) => ({ w: ["Start", "building", "with"][i], t: o.t })), { dur: 0.85 });
+        maskWords($("#c2"), [{ w: "Lightning", t: wabs("b12", 3) }, { w: "v3.1", t: wabs("b12", 4) }, { w: "Pro", t: wabs("b12", 8) }], { dur: 1.0 });
+        maskWords($("#c3"), [{ w: "today.", t: wabs("b12", 9) }], { dur: 0.85 });
+        out("#s7", TL.logo - 0.5, 0.4);
+        tl.to(P, { mo: 0, mi: 0, ho: 0, duration: 0.9, ease: "power2.in", onUpdate: draw }, TL.logo - 0.8);
+        tl.fromTo("#endlogo", { opacity: 0, filter: "blur(14px)", y: 20 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 1.0, ease: "expo.out" }, TL.logo);
+
+        draw(); tl.eventCallback("onUpdate", draw);
+        window.__timelines["main"] = tl; tl.seek(0);
+      }
+      document.fonts.ready.then(build);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Two numbers, one idea, 7 s, vertical. One block = one unit. No headline, no note, no circle behind it, baseline ends inside the frame.
+     The second amount is its own bar beside the first: stacking a profit on the money invested makes a different, wrong claim. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Aeonik"; font-weight: 400; src: url("assets/fonts/aeonikpro-regular.otf") format("opentype"); }
+  @font-face { font-family: "Aeonik"; font-weight: 500; src: url("assets/fonts/aeonikpro-medium.otf") format("opentype"); }
+  * { margin: 0; padding: 0; } html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #fff; }
+  #root { position: relative; } canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .preload { position: absolute; opacity: 0; font-family: "Aeonik"; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="7" data-width="1080" data-height="1920">
+  <canvas id="cv" width="2160" height="3840"></canvas><span class="preload">0<b style="font-weight:500">0</b></span>
+</div>
+<script>
+  const TOTAL = 7, COLS = 5, S = 62, GAP = 8, BASE = 1430;
+  const BARS = [{ n: 40, x: 150, col: "#9DBBFB", ink: "#1f2a44", pre: "₹", unit: " cr", label: "Invested", at: -.45, step: .034 },
+                { n: 25, x: 580, col: "#59C28A", ink: "#14693f", pre: "+₹", unit: " cr", label: "Profit", at: 2.6, step: .045 }];
+  const g = document.getElementById("cv").getContext("2d"); g.scale(2, 2);
+  const cl = (v) => Math.max(0, Math.min(1, v)), out = (v) => 1 - Math.pow(1 - cl(v), 3);
+  function draw(t) {
+    g.fillStyle = "#fff"; g.fillRect(0, 0, 1080, 1920);
+    const b = out((t + .5) / .5); g.fillStyle = "#3163df"; g.fillRect(110, BASE + 6, 860 * b, 5);
+    BARS.forEach((B) => {
+      let landed = 0; const top = BASE - Math.ceil(B.n / COLS) * (S + GAP) + GAP;      /* the number waits at the final height and counts up there */
+      for (let i = 0; i < B.n; i++) {
+        const k = (t - B.at - i * B.step) / .42; if (k <= 0) continue;
+        const c = i % COLS, r = Math.floor(i / COLS), y = BASE - (r + 1) * (S + GAP) + GAP, e = out(k), drop = Math.min(220, y - top);     /* falls into place, no bounce, and never crosses the number */
+        g.globalAlpha = cl(k * 3); g.fillStyle = B.col; g.fillRect(B.x + c * (S + GAP), y - (1 - e) * drop, S, S); if (k >= .75) landed++;
+      }
+      g.globalAlpha = cl((t - B.at - .2) / .3);
+      if (landed) {
+        const mid = B.x + (COLS * (S + GAP) - GAP) / 2;
+        g.textAlign = "center"; g.fillStyle = B.ink; g.font = '500 104px "Aeonik"'; g.letterSpacing = "-4px"; g.fillText(B.pre + landed + B.unit, mid, top - 34);
+        g.font = '400 50px "Aeonik"'; g.letterSpacing = "-1px"; g.fillStyle = "#5b6477"; g.fillText(B.label, mid, BASE + 86);
+      }
+      g.globalAlpha = 1;
+    });
+  }
+  const tl = gsap.timeline({ paused: true }), P = { t: 0 };
+  tl.to(P, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(P.t) }, 0);
+  document.fonts.ready.then(() => draw(P.t)); draw(0);
+  window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

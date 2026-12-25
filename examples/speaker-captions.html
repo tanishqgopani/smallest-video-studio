@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Captions for a talking head or a podcast cold open. One family, two weights, one size, plain white: no shadow, no box, no wiggle.
+     Words appear on the spoken word and hold still. Each camera angle gets ONE anchor beside the speaker, never over the face or hands.
+     Put the footage in assets/footage.mp4 and swap the grey plate for the <video>. TRACK makes a caption follow the head (hand-keyed or measured points). -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Aeonik"; font-weight: 400; src: url("assets/fonts/aeonikpro-regular.otf") format("opentype"); }
+  @font-face { font-family: "Aeonik"; font-weight: 500; src: url("assets/fonts/aeonikpro-medium.otf") format("opentype"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; } html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: "Aeonik", sans-serif; }
+  #cam { position: absolute; inset: 0; transform-origin: 34% 40%; }
+  #plate { position: absolute; inset: 0; background: linear-gradient(100deg, #3a3835, #23211f); } #head { position: absolute; left: 430px; top: 200px; width: 330px; height: 420px; border-radius: 50%; background: #57524c; } #body { position: absolute; left: 230px; top: 600px; width: 740px; height: 640px; border-radius: 300px 300px 0 0; background: #4a4641; }
+  #cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cap { position: absolute; white-space: nowrap; color: #fff; font-weight: 400; font-size: 88px; line-height: .955; letter-spacing: -.03em; }
+  .cap.small { font-size: 62px; } .cap b { font-weight: 500; } .cap span, .cap b { opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+  <div id="cam"><div id="plate"></div><div id="body"></div><div id="head"></div><!-- <video id="v" src="assets/footage.mp4" data-start="0" data-duration="8" data-track-index="0" data-has-audio="true"></video> --></div>
+  <div id="caps" data-layout-allow-overlap></div>
+</div>
+<script>
+  const TOTAL = 8;
+  /* anchor per camera angle; "*" marks the words that carry the meaning. Times come from the transcript, checked against loudness.
+     Group by phrase, 2-4 lines, 1-4 words a line. A small connector next to a huge word breaks the reading: keep one size. */
+  const ANCHOR = { close: [1060, 380], wide: [0, 0] };
+  const CAPS = [
+    { on: "close", end: 3.1, lines: [[["Everyone", .3], ["thinks", .62]], [["the *hard *part", .95]], [["is the *model.", 1.6]]] },
+    { on: "close", end: 5.4, lines: [[["It's", 3.2], ["*the", 3.4], ["*first", 3.6]], [["*three *seconds", 3.95]], [["of the call.", 4.6]]] },
+    { track: true, small: true, end: 7.6, lines: [[["I don't", 5.7], ["*completely", 6.05]], [["*agree.", 6.6]]] }];
+  const TRACK = [[5.6, 800, 300], [6.4, 812, 292], [7.6, 806, 304]];            /* time, x, y: head edge + a gap */
+  const $ = (id) => document.getElementById(id), tl = gsap.timeline({ paused: true }), P = { t: 0 }, W = [];
+  CAPS.forEach((c) => {
+    const box = document.createElement("div"); box.className = "cap" + (c.small ? " small" : ""); c.el = box;
+    if (!c.track) { box.style.left = ANCHOR[c.on][0] + "px"; box.style.top = ANCHOR[c.on][1] + "px"; }
+    c.lines.forEach((l) => { const row = document.createElement("div"); l.forEach(([text, t], i) => text.split(" ").forEach((w, k, all) => {
+      const e = document.createElement(w[0] === "*" ? "b" : "span"); e.textContent = w.replace("*", ""); row.append(e); if (i < l.length - 1 || k < all.length - 1) row.append(" "); W.push([t, c.end, e]); })); box.append(row); });
+    $("caps").append(box);
+  });
+  function draw(t) {
+    W.forEach(([a, b, e]) => { e.style.opacity = t < a || t >= b ? 0 : Math.min(1, (t - a) / .08 + .34); });      /* on the word; two frames of softness at most */
+    let i = TRACK.findIndex((q) => q[0] > t); i = i < 0 ? TRACK.length - 1 : Math.max(1, i);
+    const [a, b] = [TRACK[i - 1], TRACK[i]], u = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))), k = u * u * (3 - 2 * u);
+    CAPS.forEach((c) => { if (c.track) c.el.style.transform = `translate(${a[1] + (b[1] - a[1]) * k}px, ${a[2] + (b[2] - a[2]) * k}px)`; });
+    $("cam").style.transform = `scale(${1 + .018 * t / TOTAL})`;                                         /* slow drift only: no punch-ins, whips or colour pops */
+  }
+  tl.to(P, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(P.t) }, 0); draw(0);
+  window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

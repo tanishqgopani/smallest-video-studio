@@ -1,0 +1,10 @@
+{
+  "title": "Clone your voice with just 8 sec of audio",
+  "sample": "takes/original.wav",
+  "sample_seconds": 8,
+  "lines": [
+    {"wav": "takes/line1.wav", "words": "takes/line1.json", "text": "Hi. This is the clone talking."},
+    {"wav": "takes/line2.wav", "words": "takes/line2.json", "text": "I can call the vet and book the cat.", "pause": 0.7},
+    {"wav": "takes/line3.wav", "words": "takes/line3.json", "text": "We don't have a cat."}
+  ]
+}

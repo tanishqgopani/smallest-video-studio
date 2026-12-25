@@ -1,6 +1,6 @@
 """Pulse STT JSON (diarized, word-timestamped) -> transcript.js for the call-video composition.
  1. snap word starts/ends to the real speech (Pulse stretches ends through pauses and can start words early inside pauses)
- 2. fold spoken amounts / IDs into the written token (merge groups), fix ASR slips, tag BFSI terms
+ 2. fold spoken amounts / IDs into the written token (merge groups), fix ASR slips, tag banking terms
  3. group into speaker turns
 usage: build_transcript.py pulse.json audio.mp3 out_dir"""
 import json, re, subprocess, sys

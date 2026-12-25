@@ -7,7 +7,7 @@
 Rules that came out of use:
  * Never use ElevenLabs audio as a "demo" of Lightning / Pulse / Atoms. Demos must be our own models.
  * A free-plan key cannot use library voices through the API (402 paid_plan_required). The house narrator
-   "Belle B - Premium Ad Narrator" (SQQyvkXssth4s6HD2OuR) is a library voice, so it needs a paid plan.
+   Library voices need a paid plan.
    Premade voices work on free: Sarah EXAVITQu4vr4xnSDxMaL (premium female read, used for the entities video),
    Alice Xb7hH8MSUJpSbSDYk0k2, Matilda XrExE9yKIg1WjnnlVkGX, Bella hpp4J3VqNfWAUOO0d1Us, Eric cjVigY5qzO86Huf0OWal.
  * Settings used: model eleven_multilingual_v2, stability 0.5, similarity_boost 0.75, style 0.18, speaker boost on.

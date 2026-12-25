@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- A logo that draws itself, 3.5 s. The exact filled shape is there from the start and a mask made of pen strokes uncovers it.
+     (Animating an outline and then popping the fill looks cheap.) Per piece: "d" = the exact filled shape from the brand's vector file,
+     "pen" = a centre line through it, "w" = a pen wider than the piece. Never redraw a logo from memory: use the official vector. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>* { margin: 0; padding: 0; } html, body, #root { width: 1920px; height: 1080px; overflow: hidden; background: #000; } #root { position: relative; } svg { position: absolute; left: 0; top: 0; }</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="3.5" data-width="1920" data-height="1080"><svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080"></svg></div>
+<script>
+  /* sample shape: a plain letter N. Order the pieces the way a hand would write them. */
+  const PIECES = [{ d: "M770 330 H850 V750 H770 Z", pen: "M810 760 V320", w: 100, t: .55 }, { d: "M770 330 H862 L1150 750 H1058 Z", pen: "M800 315 L1120 765", w: 130, t: .6 }, { d: "M1070 330 H1150 V750 H1070 Z", pen: "M1110 760 V320", w: 100, t: .55 }];
+  const NS = "http://www.w3.org/2000/svg", s = document.getElementById("s"), mk = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
+  const tl = gsap.timeline({ paused: true }); let t = .3;
+  PIECES.forEach((q, i) => {
+    const m = mk("mask", { id: "m" + i, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 1920, height: 1080 }, s), pen = mk("path", { d: q.pen, fill: "none", stroke: "#fff", "stroke-width": q.w }, m), L = pen.getTotalLength();
+    pen.setAttribute("stroke-dasharray", L + " " + L); pen.setAttribute("stroke-dashoffset", L);
+    mk("path", { d: q.d, fill: "#fff", mask: `url(#m${i})` }, s);
+    tl.to(pen, { attr: { "stroke-dashoffset": 0 }, duration: q.t, ease: "power2.inOut" }, t); t += q.t * .78;          /* the next stroke starts before the last one ends */
+  });
+  tl.set({}, {}, 3.5); window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

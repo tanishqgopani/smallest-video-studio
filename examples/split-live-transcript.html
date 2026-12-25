@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Fast speech on the left, its live transcript on the right (#131313). The proof is the text keeping up, so nothing else moves.
+     Video: assets/footage.mp4 with its own sound. Words: real speech-to-text output, shown at the time each word is spoken, mistakes included. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Aeonik"; font-weight: 400; src: url("assets/fonts/aeonikpro-regular.otf") format("opentype"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; } html, body { width: 1920px; height: 1080px; overflow: hidden; background: #131313; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #131313; color: #fff; font-family: "Aeonik", sans-serif; }
+  #left { position: absolute; left: 0; top: 0; width: 960px; height: 1080px; overflow: hidden; background: linear-gradient(160deg, #46505e, #232a34); }
+  #left video { width: 100%; height: 100%; object-fit: cover; }
+  #by { position: absolute; left: 1032px; top: 64px; font-size: 30px; color: rgba(255,255,255,.6); }
+  #logo { position: absolute; right: 64px; top: 62px; width: 210px; }
+  #box { position: absolute; left: 1032px; right: 64px; top: 150px; bottom: 64px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent, #000 90px); mask-image: linear-gradient(180deg, transparent, #000 90px); }
+  #txt { position: absolute; left: 0; top: 0; padding-top: 40px; width: 100%; font-size: 52px; line-height: 70px; letter-spacing: -.015em; } #txt span { opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1920" data-height="1080">
+  <div id="left"><!-- <video id="v" src="assets/footage.mp4" data-start="0" data-duration="12" data-track-index="0" data-has-audio="true"></video> --></div>
+  <div id="by">Transcribed live by Pulse</div><img id="logo" src="assets/logo_white_tight.png" alt="smallest.ai" />
+  <div id="box"><div id="txt" data-layout-allow-overflow data-layout-allow-occlusion></div></div>
+</div>
+<script>
+  const TOTAL = 12, SAMPLE = "This panel fills one word at a time, exactly when the word is spoken. When the speaker rushes, the text rushes with them. When they stop, it stops. Nothing slides in, nothing bounces, and a mistake stays on screen, because a clean transcript that was fixed by hand proves nothing. Keep about twelve lines visible, let the oldest line fade out at the top, and give the picture on the left the rest of the frame.";
+  /* real use: const WORDS = words from smallest_stt.py -> [[text, start], ...] */
+  let t0 = .3; const WORDS = SAMPLE.split(" ").map((w) => { const q = [w, t0]; t0 += .055 + .017 * w.length + (/[.,]$/.test(w) ? .1 : 0); return q; });
+  const box = document.getElementById("box"), txt = document.getElementById("txt"), S = WORDS.map(([w], i) => { const e = document.createElement("span"); e.textContent = w; txt.append(e); if (i < WORDS.length - 1) txt.append(" "); return e; });
+  let G = null; const eio = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+  function draw(t) {
+    if (!G) { const H = box.clientHeight; G = []; S.forEach((e, i) => { const y = Math.max(0, e.offsetTop + 70 - H); if (!G.length || y > G[G.length - 1][1]) G.push([WORDS[i][1], y]); }); }
+    S.forEach((e, i) => { e.style.opacity = t >= WORDS[i][1] ? 1 : 0; });
+    let y = 0; G.forEach(([a, v]) => { if (t >= a) y += (v - y) * eio((t - a) / .22); }); txt.style.transform = `translateY(${-y.toFixed(1)}px)`;
+  }
+  const tl = gsap.timeline({ paused: true }), P = { t: 0 }; tl.to(P, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(P.t) }, 0);
+  document.fonts.ready.then(() => { G = null; draw(P.t); });
+  window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

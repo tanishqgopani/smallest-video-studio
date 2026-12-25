@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Aeonik"; font-weight: 400; src: url("assets/fonts/aeonikpro-regular.otf") format("opentype"); }
+      @font-face { font-family: "Aeonik"; font-weight: 500; src: url("assets/fonts/aeonikpro-medium.otf") format("opentype"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #1e1f22; }
+      body { font-family: "Aeonik", sans-serif; font-weight: 400; color: #fff; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #1e1f22; }
+      .fill { position: absolute; inset: 0; }
+
+      #hd { position: absolute; left: 80px; top: 62px; display: flex; align-items: center; gap: 26px; }
+      #hd img { height: 40px; display: block; }
+      #hd .sep { width: 2px; height: 34px; background: rgba(255,255,255,0.3); }
+      #hd .m { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; }
+      #dare { position: absolute; right: 80px; top: 66px; font-size: 34px; font-weight: 500; letter-spacing: -0.02em; color: rgba(255,255,255,0.88); }
+
+      /* the carousel: the card in the middle opens its white panel, the neighbours show only the sentence */
+      .card { position: absolute; left: 410px; top: 220px; width: 1100px; border-radius: 34px; overflow: hidden; transform-origin: 550px 180px; }
+      .top { height: 360px; background: #2d2f34; display: flex; align-items: center; padding: 0 60px; }
+      .typed { font-size: 62px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.3; }
+      .typed .w { color: rgba(255,255,255,0.34); border-radius: 8px; }
+      .pan { height: 0; background: #fff; color: #17181b; overflow: hidden; }
+      .pin { height: 250px; padding: 44px 60px 0; position: relative; }
+      .pin .t { font-size: 56px; font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
+      .pin .v { position: absolute; right: 60px; top: 54px; font-size: 28px; color: #6b6e75; }
+      .pin .i { position: absolute; left: 60px; top: 160px; font-size: 28px; color: #17181b; }
+      .pin .n { position: absolute; left: 560px; right: 60px; top: 160px; font-size: 28px; line-height: 1.3; color: #45484f; }
+      #dots { position: absolute; left: 0; right: 0; top: 900px; display: flex; justify-content: center; gap: 14px; }
+      #dots i { display: block; width: 12px; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.3); }
+
+      #end { opacity: 0; }
+      #ask { position: absolute; left: 160px; right: 160px; top: 330px; text-align: center; font-size: 104px; font-weight: 500; letter-spacing: -0.045em; line-height: 1.05; }
+      #ask2 { position: absolute; left: 160px; right: 160px; top: 590px; text-align: center; font-size: 56px; letter-spacing: -0.025em; line-height: 1.2; color: rgba(255,255,255,0.75); }
+      #ask .w, #ask2 .w { opacity: 0; }
+      #sign { position: absolute; left: 0; right: 0; bottom: 90px; text-align: center; font-size: 30px; color: rgba(255,255,255,0.7); opacity: 0; }
+      #sign b { font-weight: 500; color: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="@TOTAL@" data-width="1920" data-height="1080">
+      <audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="@TOTAL@" data-track-index="30" data-volume="1"></audio>
+      <div id="stage" class="fill clip" data-start="0" data-duration="@TOTAL@" data-track-index="3">
+        <div id="hd"><img src="assets/logo_white_tight.png" alt="smallest.ai" /><div class="sep"></div><div class="m">Lightning v3.1 Pro</div></div>
+        <div id="dare"></div>
+        <div id="car"></div>
+        <div id="dots"></div>
+        <div id="end" class="fill"><div id="ask"></div><div id="ask2"></div>
+          <div id="sign">Every voice by <b>Lightning v3.1 Pro</b> · checked by <b>Pulse</b></div></div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const $ = (s) => document.querySelector(s);
+      const D = @DATA@, S = D.S, TOTAL = D.total, C = D.cards;
+      const mk = (cls, text, tag) => { const e = document.createElement(tag || "span"); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+      const sp = (box) => box.append(document.createTextNode(" "));
+
+      /* 0 = the middle, 1 = peeking right, -1 = peeking left */
+      const STEP = 1146, SIDE = 0.66;
+      const slot = (k) => ({ x: k * STEP * 0.83 + (Math.abs(k) > 1 ? Math.sign(k) * 300 : 0), scale: k === 0 ? 1 : SIDE, opacity: k === 0 ? 1 : 0.55 });
+
+      function build() {
+        $("#dare").textContent = D.cta.slice(0, D.ask1).map((w) => w[0]).join(" ");
+        const cards = C.map((c, i) => {
+          const el = mk("card", "", "div"), top = mk("top", "", "div"), typed = mk("typed", "", "div");
+          top.append(typed); el.append(top);
+          const pan = mk("pan", "", "div"), pin = mk("pin", "", "div");
+          pin.append(mk("t", c.title, "div"), mk("v", "Voice: " + c.voice, "div"), mk("i", `[ 0${i + 1} ]`, "div"), mk("n", c.note, "div"));
+          pan.append(pin); el.append(pan); $("#car").append(el);
+          /* what was typed */
+          const tw = c.typed.map((t, k) => { const e = mk("w" + (t[3] ? " h" : ""), t[0]); typed.append(e); if (k < c.typed.length - 1) sp(typed); return e; });
+          gsap.set(el, slot(i));
+          $("#dots").append(mk("", "", "i"));
+          return { el, pan, tw };
+        });
+        const dots = [...document.querySelectorAll("#dots i")];
+
+        gsap.set(cards[0].pan, { height: 250 }); gsap.set(dots[0], { background: "#ffffff" });
+
+        C.forEach((c, i) => {
+          const at = S["c" + i], cd = cards[i];
+          if (i > 0) {   /* one step along: the old panel folds as the next card arrives and opens */
+            const T = at - 0.75;
+            cards.forEach((o, j) => tl.to(o.el, { ...slot(j - i), duration: 0.6, ease: "power3.inOut" }, T));
+            tl.to(cards[i - 1].pan, { height: 0, duration: 0.38, ease: "power2.in" }, T);
+            tl.to(cd.pan, { height: 250, duration: 0.5, ease: "power3.out" }, T + 0.22);
+            tl.set(dots[i - 1], { background: "rgba(255,255,255,0.3)" }, T); tl.set(dots[i], { background: "#ffffff" }, T);
+          }
+          /* typed words light up when Lightning reaches them; the tricky ones turn into white chips */
+          c.typed.forEach((t, k) => tl.set(cd.tw[k], t[3] ? { color: "#17181b", backgroundColor: "#ffffff", boxShadow: "0 0 0 4px #ffffff" } : { color: "#ffffff" }, at + t[1]));
+        });
+
+        /* the ask, in Lightning's voice */
+        const OUT = S.cta - 0.5;
+        cards.forEach((o, j) => tl.to(o.el, { ...slot(j - C.length), opacity: 0, duration: 0.55, ease: "power3.in" }, OUT));
+        tl.to(cards[C.length - 1].pan, { height: 0, duration: 0.3, ease: "power2.in" }, OUT);
+        tl.to(["#dots", "#dare"], { opacity: 0, duration: 0.3 }, OUT);
+        tl.set("#end", { opacity: 1 }, OUT);
+        const n1 = D.ask1;   /* words on the first line, the rest underneath */
+        D.cta.forEach((w, k) => {
+          const box = k < n1 ? $("#ask") : $("#ask2"), e = mk("w", w[0]); box.append(e);
+          if (k !== n1 - 1 && k !== D.cta.length - 1) sp(box);
+          tl.set(e, { opacity: 1 }, S.cta + w[1]);
+        });
+        tl.fromTo("#sign", { opacity: 0 }, { opacity: 1, duration: 0.6, immediateRender: false }, S.cta + D.D.cta + 0.25);
+
+        tl.set({}, {}, TOTAL);
+        window.__timelines["main"] = tl; tl.seek(0);
+      }
+      document.fonts.ready.then(build);
+    </script>
+  </body>
+</html>

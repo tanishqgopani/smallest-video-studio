@@ -16,17 +16,17 @@
       .fill { position: absolute; inset: 0; }
       #bg canvas { width: 1920px; height: 1080px; display: block; }
       .scene { position: absolute; inset: 0; }
-      .tag { font-weight: 500; font-size: 22px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--label); }
+      .tag { font-weight: 500; font-size: 22px; letter-spacing: 0; color: var(--label); }
 
       #brand { position: absolute; left: 72px; top: 58px; width: 196px; height: auto; display: block; opacity: 0; }
 
       /* ---- scene A: the call ---- */
       #live { position: absolute; right: 96px; top: 70px; display: flex; align-items: center; gap: 18px; }
       #live i { display: block; width: 12px; height: 12px; background: var(--blue); }
-      #live .t { font-variant-numeric: tabular-nums; color: var(--ink); letter-spacing: 0.12em; }
-      #demo { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; font-size: 19px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--label); font-weight: 500; }
+      #live .t { font-variant-numeric: tabular-nums; color: var(--ink); letter-spacing: 0; }
+      #demo { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; font-size: 19px; letter-spacing: 0; color: var(--label); font-weight: 500; }
       #blockA { position: absolute; left: 160px; top: 225px; width: 1500px; }
-      .who { font-weight: 500; font-size: 20px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--label); margin-bottom: 14px; }
+      .who { font-weight: 500; font-size: 20px; letter-spacing: 0; color: var(--label); margin-bottom: 14px; }
       .who.c { color: var(--blue); }
       .line .w { display: inline-block; white-space: pre; }
       #agent { font-size: 36px; line-height: 1.4; color: var(--dim); letter-spacing: -0.01em; margin-bottom: 46px; min-height: 100px; }
@@ -50,13 +50,13 @@
       /* ---- scene C: short words, plain type between hairlines ---- */
       #ctitle { position: absolute; left: 160px; top: 140px; font-size: 112px; font-weight: 500; letter-spacing: -0.04em; line-height: 1.0; }
       #csub { position: absolute; left: 164px; top: 276px; font-size: 38px; letter-spacing: -0.01em; color: var(--dim); }
-      #badge { position: absolute; right: 160px; top: 186px; font-weight: 500; font-size: 24px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue); opacity: 0; padding-bottom: 12px; border-bottom: 2px solid var(--blue); }
+      #badge { position: absolute; right: 160px; top: 186px; font-weight: 500; font-size: 24px; letter-spacing: 0; color: var(--blue); opacity: 0; padding-bottom: 12px; border-bottom: 2px solid var(--blue); }
       #grid { position: absolute; left: 160px; top: 400px; width: 1600px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 60px; }
       .cd { position: relative; height: 240px; padding-top: 26px; border-top: 2px solid var(--rule); transition: none; }
       .cd .wv { height: 64px; display: flex; align-items: center; gap: 5px; }
       .cd .wv i { display: block; width: 5px; border-radius: 2px; background: #d3dbee; height: 4px; flex: none; }
       .cd .tx { margin-top: 20px; font-size: 76px; font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; color: var(--ink); opacity: 0; white-space: nowrap; }
-      .cd .mt { position: absolute; left: 0; bottom: 18px; font-weight: 500; font-size: 20px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--label); }
+      .cd .mt { position: absolute; left: 0; bottom: 18px; font-weight: 500; font-size: 20px; letter-spacing: 0; color: var(--label); }
       .cd.on { border-top-color: var(--blue); }
       .cd.on .tx { color: var(--blue); }
 

@@ -1,42 +1,66 @@
 # smallest-video-studio
 
-A Claude Code skill that makes Smallest AI videos end to end: script, narration, a HyperFrames composition, a rendered MP4.zz
-
-`assets/fonts` contains Aeonik Pro, which is licensed to Smallest.
-
-## What it does
-
-- Asks up front for the story, the style, the gradient colours and the voice keys, then builds.
-- Styles: launch film, light explainer, call demo, data-led demo, brand-colour gradient, type-only poster, plus a diagram explainer. Pick one, blend two, or describe your own.
-- Moving gradient background in any colours (`assets/gradient-bg.js`: `contours`, `mesh`, `flow`).
-- Recipes with working examples: launch film, diagram explainer, voice-agent call with live transcript, voice-clone quiz, speech-to-text short-words demo.
-- Never fakes a demo: audio standing in for a Smallest product must come from that product. ElevenLabs is narration only.
+A Claude Code skill that makes Smallest AI videos end to end: idea, script, voice, animation, 4K export and caption. It carries the house taste, 18 recipes, working examples and the scripts behind them, so a new person gets a good first version instead of starting from zero.
 
 ## Install
 
 ```bash
-git clone git@github.com:tanishqgopani/smallest-video-studio.git ~/.claude/skills/smallest-video-studio
+git clone https://github.com/tanishqgopani/smallest-video-studio.git ~/.claude/skills/smallest-video-studio
 ```
 
-Restart Claude Code, then ask for a video or run `/smallest-video-studio`.
+Restart Claude Code. Update later with:
 
-## Requirements
+```bash
+git -C ~/.claude/skills/smallest-video-studio pull
+```
 
-- [HyperFrames](https://hyperframes.dev) via `npx hyperframes` (needs Node), `ffmpeg`, Python 3.
-- `ELEVENLABS_API_KEY` for narration; `SMALLEST_API_KEY` for Lightning, Pulse, cloning and Atoms. Pass keys inline for one command; the scripts read them from the environment and never write them to disk.
-- `numpy` and `scipy` only for `scripts/spectrum.py`.
-- With no voice key the skill falls back to a placeholder macOS voice (`scripts/placeholder_tts.sh`) and says so.
+## Use
 
-## Layout
+Ask in plain words, or start with `/smallest-video-studio`:
 
-| Path | Contents |
+- "Make a 30 second launch film for Pulse keyword boosting, 16:9."
+- "Record a real call between our agent and an angry customer and turn it into a video."
+- "Animate these two numbers for a vertical post: 40 crore invested, 25 crore profit."
+- "Here is a clip I like. Same motion, our brand."
+- "Put captions on this podcast intro and make it feel premium."
+
+It asks for what is missing, shows you words and a still, then builds, reviews its own work and exports.
+
+**To get the best out of it:** give one idea per film, say where it will be posted, attach a reference if you have one, supply the real numbers and names, and react to stills ("bigger", "calmer", "keep v2 and change only the font").
+
+## What you need
+
+| | For |
 |---|---|
-| `SKILL.md` | Entry point: rules, intake, workflow, recipes |
-| `references/` | styles, design system, audio pipeline, HyperFrames build notes, recipes, gotchas |
-| `scripts/` | TTS, STT, cloning, spectrum/envelope data, transcript timing, footage and phone helpers |
-| `assets/` | Aeonik fonts, logos, grain, `gradient-bg.js` |
-| `examples/` | Finished compositions to start from |
+| Claude Code, Node 22 or newer, `ffmpeg`, Python 3 | everything (`npx hyperframes` downloads itself) |
+| `SMALLEST_API_KEY` | Lightning voices, Pulse transcripts, cloning, live agents |
+| `ELEVENLABS_API_KEY` | narration, optional |
+| Python packages below | data, tracking and footage scripts |
+| macOS | only `placeholder_tts.sh` and `person_matte.swift` |
+| After Effects | only if you want an editable project |
 
-## Updating
+```bash
+python3 -m venv ~/.venvs/films && ~/.venvs/films/bin/pip install numpy scipy pillow opencv-python-headless soundfile websockets requests
+```
 
-Edit the files, test with a short render, commit. Add every new mistake to `references/gotchas.md`.
+Give keys in chat when asked. The scripts read them from the environment and never save them. Silent graphics need no key.
+
+## What is inside
+
+| Path | |
+|---|---|
+| `SKILL.md` | rules, workflow, which recipe to use |
+| `references/taste.md` | the taste: what gets approved, what gets sent back, and why |
+| `references/` | recipes, styles, exact design values, audio, building, remaking a reference, known problems |
+| `examples/` | films to start from; its README says which run as they are |
+| `scripts/` | voice, transcripts, live calls, captions, tracking, dust, VHS, export, GIF |
+| `remake-kit/` | a builder and a strict reviewer agent, up to three rounds |
+| `assets/` | fonts, logos, gradient, halftone, grain, 3D tiles |
+
+## Rules it keeps
+
+Demos are the product's real output. No invented numbers or customers. No music unless asked. Voices are cloned only with consent. Staged parts are labelled.
+
+## Rights
+
+`assets/fonts` is Aeonik Pro, a commercial typeface licensed to Smallest: use it for Smallest work only and do not pass it on. The logos belong to Smallest. The pixel fonts in `examples/pixel-phone-voice-clone` (Press Start 2P, Silkscreen) are under the SIL Open Font License; the flags are from flag-icons (MIT).

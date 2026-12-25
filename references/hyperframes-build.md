@@ -1,17 +1,13 @@
 # Building and rendering with HyperFrames
 
-Load the `hyperframes`, `hyperframes-core` and `hyperframes-cli` skills for the contract. This file is the short list of what mattered on these videos.
+HyperFrames (`npx hyperframes`, Node 22 or newer) renders an HTML page to video by stepping one paused timeline. If its own skills are missing, `npx hyperframes skills update` installs them; `hyperframes` holds the rules and `hyperframes-registry` has ready-made blocks. This file is the short list of what mattered on these videos.
 
 ## Project setup
 
+```bash
+bash <skill>/scripts/new_project.sh ~/films/my-film number-bars
 ```
-mkdir myfilm && cd myfilm
-mkdir -p assets/fonts assets/audio
-cp <skill>/assets/fonts/*.otf assets/fonts/ ; cp <skill>/assets/{logo.png,logo_black.png,grain.png,gradient-bg.js} assets/   # gradient-bg.js = moving gradient in the user's colours (see styles.md)
-# hyperframes.json / meta.json / package.json: copy from any earlier project, or `npx hyperframes init name --non-interactive --skip-transcribe`
-cp <skill>/examples/<closest>.html index.html
-```
-One composition per project; keep older iterations out of the project root (two root `index*.html` files raise `multiple_root_compositions` and can double the audio). Move old versions to `_old/`.
+That is all a project needs: `index.html` and `assets/`. One composition per project; keep older iterations out of the project root (two root `index*.html` files raise `multiple_root_compositions` and can double the audio). Move old versions to `_old/`.
 
 Root: `<div id="root" data-composition-id="main" data-start="0" data-duration="N" data-width="1920" data-height="1080">`. Register one paused GSAP timeline at `window.__timelines["main"]`. Building inside `document.fonts.ready.then(build)` is fine (needed so word widths and block heights are measured with Aeonik loaded). Do **not** use `requestAnimationFrame` (lint error).
 
@@ -32,13 +28,24 @@ Root: `<div id="root" data-composition-id="main" data-start="0" data-duration="N
 
 ```
 npx hyperframes check
-npx hyperframes snapshot --at 2.5,8,14.2          # PNGs + contact-sheet(.jpg) in ./snapshots (look at the sheet)
-npx hyperframes render -o name.mp4 [--fps 60]      # 60 fps for motion-heavy pieces; ~45 s for a 40 s film
-ffmpeg -i name.mp4 -c:v libx264 -crf 22 -preset medium -pix_fmt yuv420p -c:a aac -b:a 160k name-share.mp4
+npx hyperframes snapshot --at 2.5,8,14.2          # PNGs and a contact sheet (look at it)
+npx hyperframes render -o draft.mp4 --quality draft  # quick look
+bash <skill>/scripts/export.sh . ../my-film 30        # 4K file for upload + small share copy
 ```
-Pin with `npx hyperframes@0.8.140` if the project pins that version. Send the compressed file, not the 200 MB master. The tool's own ffmpeg lacks `drawtext`; label comparisons by position (left = before) or in the composition.
+If a project pins a version, keep it. Built and tested with 0.8.211. Snapshots may land in `.hyperframes/artifacts/snapshots/`; the command prints the path.
 
 Audio checks on the render: `ffmpeg -i out.mp4 -af silencedetect=noise=-45dB:d=0.4 -f null -` — speech should start where planned and pauses should be the planned ones. A render prints "Audio lowered by x dB to stay under −1 dBTP" — normal.
+
+## Alpha: transparency and green screen
+
+```bash
+npx hyperframes render -o callouts.mov --format mov --quality high      # ProRes 4444 with alpha; leave html, body and #root without a background
+```
+For a green screen set `#root` to `#00ff00` and render the same `.mov`. Never re-encode it to H.264: 4:2:0 colour leaves blocky green edges on white text. Solid colours only, no shadows or half-transparent white. Offer the transparent file too; most editors prefer it.
+
+## Sizes
+
+Author at 1920x1080, 1080x1920, 1080x1350 or 1080x1080. `export.sh` renders 16:9, 9:16 and 1:1 at 4K (`RES=portrait-4k`, `RES=square-4k`). A 4:5 film has no 4K preset: use `RES=native`, and author it at 2160x2700 if it must be 4K. Canvas drawings need their backing size doubled to stay sharp at 4K.
 
 ## Footage enhancement (real phone clips)
 
@@ -51,9 +58,8 @@ Audio checks on the render: `ffmpeg -i out.mp4 -af silencedetect=noise=-45dB:d=0
 
 ## Photoreal phone from a generated photo
 
-1. Generate a top-down flat-lay with a **blank blue** screen (no text/icons — image models garble UI text), phone on the left third, empty dark desk on the right for the transcript. Upscale to 2K/4K (Higgsfield `upscale_image`) — a 1344 px still is too soft at 1080p.
+1. Generate a top-down flat-lay with a **blank blue** screen (no text/icons — image models garble UI text), phone on the left third, empty dark desk on the right for the transcript. Upscale it if it is under 2K: a 1344 px still is too soft at 1080p.
 2. `scripts/phone_quad.py phone.png --design 385 737 --stage-height 1080 --left -5` → `matrix3d(...)` for the UI layer.
 3. Build the real iOS call UI in HTML inside that layer (status bar 9:41, island + orange mic dot, signal/wifi/battery, timer under bold name, 3×2 glass buttons: Speaker FaceTime Mute / More End(red) Keypad). Use the proportions from a real screenshot, not memory.
 4. Black bezel ring + inner shadow + a diagonal glass reflection; grain **below** the screen layer; same handheld transform on photo and screen.
 5. Timer counts from the sync point; "calling…" before; "Call Ended" at the end.
-Higgsfield tools are deferred MCP tools: load with ToolSearch. A still costs ≈0.25 credit, a 2K upscale ≈2.

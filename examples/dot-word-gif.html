@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- 10 s GIF for a quote post: "left words • • • right words" on flat near-black. The dots travel between lines and settle in an even row
+     on the x-height line. Edit LINES only. Flat colours, no grain, so the GIF stays small: scripts/gif.sh film.mp4 out.gif -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Aeonik"; src: url("assets/fonts/aeonikpro-regular.otf") format("opentype"); }
+  * { margin: 0; padding: 0; } html, body { width: 1920px; height: 1080px; overflow: hidden; background: #050505; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #050505; color: #fafafa; font-family: "Aeonik", sans-serif; }
+  .tx { position: absolute; top: 0; left: 0; white-space: pre; line-height: 1; font-size: 84px; letter-spacing: -.01em; opacity: 0; }
+  .dot { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 3px; }
+  #logo { position: absolute; left: 50%; top: 50%; width: 560px; margin: -49px 0 0 -280px; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1920" data-height="1080" data-fps="25">
+  <div id="stage" data-layout-allow-overlap></div><img id="logo" src="assets/logo_white_tight.png" alt="smallest.ai" />
+</div>
+<script>
+  /* [words on the left, words on the right, seconds on screen]. One fact per line, first line says what this is. Only real, sourced numbers. */
+  const LINES = [["Meet", "Pulse", 1.7], ["It hears the word", "you meant", 2.3], ["Names, dates,", "account numbers", 2.3], ["Even on", "a bad line", 2.0]];
+  const TOTAL = 10, N = 7, STEP = 58, COL = ["#fafafa", "#6F95F2", "#fafafa", "#F7541A", "#fafafa", "#3163DF", "#fafafa"], Y = 540;
+  const st = document.getElementById("stage"), el = (cls, text) => { const e = document.createElement(cls === "dot" ? "i" : "span"); e.className = cls; if (text) e.textContent = text; st.append(e); return e; };
+  let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function build() {
+    const tl = gsap.timeline({ paused: true }), dots = COL.map((c) => { const d = el("dot"); d.style.background = c; gsap.set(d, { x: 200 + rnd() * 1520, y: 150 + rnd() * 780, opacity: 1 }); return d; });
+    let t = .15;
+    LINES.forEach(([l, r, d], i) => {
+      const a = el("tx", l), b = el("tx", r), wa = a.offsetWidth, wb = b.offsetWidth, mid = (N - 1) * STEP, pad = 54, x0 = (1920 - (wa + wb + mid + 2 * pad)) / 2;
+      gsap.set(a, { x: x0, y: Y - 48 }); gsap.set(b, { x: x0 + wa + mid + 2 * pad, y: Y - 48 });
+      /* dots cross over on the way, then sit in one even row on the x-height line */
+      dots.forEach((q, k) => { const slot = (k * 3 + i * 2) % N; tl.to(q, { x: x0 + wa + pad + slot * STEP, duration: .62, ease: "power3.inOut" }, t); tl.to(q, { y: Y + (rnd() - .5) * 300, duration: .31, ease: "power2.out" }, t); tl.to(q, { y: Y + 4, duration: .31, ease: "power2.in" }, t + .31); });
+      tl.set(a, { opacity: 1 }, t + .34); tl.set(b, { opacity: 1 }, t + .54); tl.set([a, b], { opacity: 0 }, t + d);
+      t += d;
+    });
+    tl.to(dots, { x: 960, y: Y, opacity: 0, duration: .4, ease: "power3.in", stagger: .012 }, t); tl.to("#logo", { opacity: 1, duration: .25 }, t + .42); tl.set({}, {}, TOTAL);
+    window.__timelines["main"] = tl; tl.seek(0);
+  }
+  window.__timelines = window.__timelines || {}; document.fonts.load('84px "Aeonik"').then(build);
+</script>
+</body>
+</html>
