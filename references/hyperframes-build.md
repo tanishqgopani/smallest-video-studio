@@ -17,10 +17,14 @@ Root: `<div id="root" data-composition-id="main" data-start="0" data-duration="N
 - Keep a `STARTS`/`NS` table in the script that matches the audio tags; derive beat times from `start + wordStart`.
 - Drive anything continuous (shader time, waveforms, timers, handheld camera, marquees) from one tween on a proxy object whose `onUpdate` calls `draw()` — it re-runs on every seek, so renders are deterministic.
 
+The examples load GSAP from a public CDN, so checks and renders need the internet. Offline, save the file in `assets/` and change the `<script src>`.
+
 ## Lint and runtime gotchas
 
 - Never tween `visibility`/`autoAlpha` on a `.clip`; animate a child. Don't mix a CSS initial `transform` with a GSAP tween on the same property — use `fromTo`.
 - A security hook rejected files containing `innerHTML`. Build DOM with `createElement`/`textContent`/`append` (helper `mk(cls,text,tag)` in the examples). Remember `mk` defaults to `<span>` — block-level labels and text blocks need `"div"` or they flow inline.
+- **`check` cannot see text drawn on a canvas.** It passes such a film with "0 text checks". Read the stills at full size.
+- "7 HyperFrames skills out of date" after a command is only a notice.
 - `check` reports layout "content_overlap" for words hidden inside reveal masks and for intentionally stacked beats; judge by snapshots. Real contrast failures on dim labels are worth fixing (raise opacity).
 - Animating `width`/`height` of inline words to fold them together works (`overflow:hidden` + explicit px widths measured at build); set `vertical-align:top` on inline-block words or baselines jump while `overflow:hidden` is on.
 
@@ -45,12 +49,12 @@ For a green screen set `#root` to `#00ff00` and render the same `.mov`. Never re
 
 ## Sizes
 
-Author at 1920x1080, 1080x1920, 1080x1350 or 1080x1080. `export.sh` renders 16:9, 9:16 and 1:1 at 4K (`RES=portrait-4k`, `RES=square-4k`). A 4:5 film has no 4K preset: use `RES=native`, and author it at 2160x2700 if it must be 4K. Canvas drawings need their backing size doubled to stay sharp at 4K.
+Author at 1920x1080, 1080x1920, 1080x1350 or 1080x1080. `export.sh` reads the shape and renders 16:9, 9:16 and 1:1 at 4K. A 4:5 film has no 4K preset and renders at its own size: author it at 2160x2700 if it must be 4K. Canvas drawings need their backing size doubled to stay sharp at 4K.
 
 ## Footage enhancement (real phone clips)
 
-`scripts/enhance_footage.py in.mp4 out.mp4 <seconds> <hold_frames>`:
-- Phone auto-exposure swings (here 2×, background 33→64) when the screen dims; that was the "flicker". Fix = per-frame **scalar** brightness lock for background and screen regions (median target), then temporal denoise (`hqdn3d=6:5:9:7`), a cooler grade (`colorchannelmixer` to pull the orange cast, curves keeping highlights, `unsharp`, vignette).
+`examples/patterns/scripts/enhance_footage.py in.mp4 out.mp4 <seconds> <hold_frames>` was written for one clip: set the crop boxes at the top to your background and your screen first. What it does:
+- Phone auto-exposure swings when the screen dims; that was the "flicker". Fix = per-frame **scalar** brightness lock for background and screen regions (median target), then temporal denoise (`hqdn3d=6:5:9:7`), a cooler grade (`colorchannelmixer` to pull the orange cast, curves keeping highlights, `unsharp`, vignette).
 - Do **not** match per-channel gains on the screen: its red channel is near zero, so white text turned teal.
 - When the phone dims its backlight for a few seconds, no gain brings the colour back: hold the last good screen through those frames with a soft blend (weight from a dilated `gain > 1.06` mask). The on-screen timer pausing 2–3 s is acceptable.
 - Output constant 30 fps with dense keyframes (`-g 30`) for seeking.

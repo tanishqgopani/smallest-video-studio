@@ -1,4 +1,5 @@
-"""Pulse STT JSON (diarized, word-timestamped) -> transcript.js for the call-video composition.
+"""PATTERN: the text rules in part 2 (AMT, IDS, sub, PH) are one sample bank call with made-up details. Replace them with your own.
+Pulse STT JSON (diarized, word-timestamped) -> transcript.js for the call-video composition.
  1. snap word starts/ends to the real speech (Pulse stretches ends through pauses and can start words early inside pauses)
  2. fold spoken amounts / IDs into the written token (merge groups), fix ASR slips, tag banking terms
  3. group into speaker turns
@@ -23,7 +24,7 @@ norm = lambda w: re.sub(r"[^a-z0-9\-]", "", w.lower()); N = [norm(w["word"]) for
 trail = lambda w: (re.search(r"[.,?!]+$", w) or [""])[0] if re.search(r"[.,?!]+$", w) else ""
 AMT = [(["forty-two","thousand","five","hundred","rupees"],"₹42,500"),(["eight","thousand","four","hundred","rupees"],"₹8,400"),(["three","lakh","rupees"],"₹3,00,000"),(["five","hundred","rupees"],"₹500")]
 DIG = ["zero","zero","zero","four","two","one","seven"]
-IDS = [(["mrdn"]+DIG,"MRDN0004217"),(["m","r","d","n"]+DIG,"MRDN0004217"),(["abc","pm","four","two","one","seven","k"],"ABCPM4217K")]
+IDS = [(["nrth"]+DIG,"NRTH0004217"),(["n","r","t","h"]+DIG,"NRTH0004217"),(["a","b","c","d","e","one","two","three","four","f"],"ABCDE1234F")]
 groups = {}; i = 0
 while i < len(N):
     hit = None

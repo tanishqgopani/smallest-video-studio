@@ -34,7 +34,7 @@
       .pw i { font-style: normal; display: inline-block; opacity: 0; white-space: pre; }
       .tile { position: absolute; opacity: 0; transform-origin: 50% 50%; }
       .tile .sh { position: absolute; left: 0; top: 0; border-radius: 6px; }
-      .tile img { position: absolute; display: block; filter: drop-shadow(0 26px 30px rgba(20,30,60,0.22)); }
+      .tile img { position: absolute; display: block;  }
 
       /* intro */
       #s2 .c { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; }
@@ -108,7 +108,7 @@
         <div id="paperA"><div id="camW"><div id="camA"></div></div></div>
       </div>
       <div id="grain" class="clip" data-start="0" data-duration="@TOTAL@" data-track-index="5"></div>
-      <div id="endlogo" class="clip" data-start="0" data-duration="@TOTAL@" data-track-index="7"><img src="assets/logo.png" alt="smallest.ai" /></div>
+      <div id="endlogo" class="clip" data-start="0" data-duration="@TOTAL@" data-track-index="7"><img src="assets/logo_white_tight.png" alt="smallest.ai" /></div>
     </div>
 
     <script>
@@ -215,7 +215,7 @@
         const tiles = {};
         TL.tiles.forEach((tt, n) => {
           const AN = { phone: "b10", headset: "b11", badge: "b17", car: "b22", bag: "b23", tower: "b24", card: "b32", qr: "b33", doc: "b33", handset: "b40", bull: "b45", chart: "b47" }; const sg = -(sideOf[AN[tt.id]] || 1), dx = 720 + R() * 130, dy = -(bandOf[AN[tt.id]] || 0) * 0.55 + (R() - 0.5) * 120, s = 300, e = mk("tile", "", "div"), sh = mk("sh", "", "div"), im = document.createElement("img");
-          sh.style.cssText = `width:${s}px;height:${s}px;background:${SHAPE[tt.id]}`; im.src = "assets/cut/" + tt.id + ".png"; im.style.cssText = `width:${Math.round(s * 1.3)}px;height:${Math.round(s * 1.3)}px;left:${Math.round(s * 0.38)}px;top:${Math.round(s * 0.26)}px`;
+          sh.style.cssText = `width:${s}px;height:${s}px;background:${SHAPE[tt.id]}`; im.src = "assets/objects/" + tt.id + ".png"; im.style.cssText = `width:${Math.round(s * 1.3)}px;height:${Math.round(s * 1.3)}px;left:${Math.round(s * 0.38)}px;top:${Math.round(s * 0.26)}px`;
           e.append(sh, im); const cw = Math.round(s * 1.68), ch = Math.round(s * 1.56); e.style.cssText += `left:0;top:0;width:${cw}px;height:${ch}px;opacity:0`; world.append(e);
           const it = { e, w: cw, h: ch, kind: "tile", ex: 960 + sg * dx + (R() - 0.5) * 80, ey: 540 + dy, ez: V * tt.cue + 520, ph: n * 1.7, rot: (R() - 0.5) * 8, ring: tt.id === "phone" };
           FLY.push(it); tiles[tt.id] = it;

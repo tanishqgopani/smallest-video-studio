@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Instant voice clone on Lightning v3.1 Pro.  CONSENT FIRST: only clone a voice the speaker has agreed to,
-or (for demos) clone a stock Lightning voice. 5-15 s of clean speech, under 5 MB.
+or clone a stock Lightning voice and say so (it sounds the same as the stock voice). 5-15 s of clean speech, under 5 MB.
 
   export SMALLEST_API_KEY=...
   python3 clone_voice.py sample.wav --name demo-clone --out clone.json     # prints the voiceId

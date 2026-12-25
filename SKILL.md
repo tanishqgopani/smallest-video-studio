@@ -1,6 +1,6 @@
 ---
 name: smallest-video-studio
-description: Make Smallest AI videos and motion graphics end to end, from idea and script to voice, animation, 4K export and social caption, in the house taste. Covers launch and brand films, explainers, real voice-agent calls with a live transcript (agent vs caller, agent vs agent), voice-clone and voice-comparison videos, speech-to-text demos, split-screen live transcription, chart and number animations, quote GIFs, podcast intros and talking-head captions, logo outros, reference remakes ("copy this video exactly"), 90s/VHS ad looks, putting a video on a phone screen, and green-screen or transparent overlays. Use it whenever someone asks for a video, animation, motion graphic, GIF, reel, teaser, intro, outro, demo film or video caption for Smallest AI, Lightning, Pulse, Atoms, Electron, Hydra or voice agents, hands over a reference clip or a Figma frame to animate, or says "make this look like our videos", even if they never say "skill" or "studio". Supersedes smallest-ai-animation.
+description: Make Smallest AI videos and motion graphics end to end, from idea and script to voice, animation, 4K export and social caption, in the house taste. Covers launch and brand films, explainers, real voice-agent calls with a live transcript (agent vs caller, agent vs agent), voice-clone and voice-comparison videos, speech-to-text demos, split-screen live transcription, chart and number animations, quote GIFs, podcast intros and talking-head captions, logo outros, reference remakes ("copy this video exactly"), 90s/VHS ad looks, putting a video on a phone screen, and green-screen or transparent overlays. Use it whenever someone asks for a video, animation, motion graphic, GIF, reel, teaser, intro, outro, demo film or video caption for Smallest AI, Lightning, Pulse, Atoms, Electron, Hydra or voice agents, hands over a reference clip or a Figma frame to animate, or says "make this look like our videos", even if they never say "skill" or "studio". Use it instead of smallest-ai-animation.
 ---
 
 # Smallest AI video studio
@@ -8,6 +8,8 @@ description: Make Smallest AI videos and motion graphics end to end, from idea a
 A film studio in a folder: the taste, the recipes, working examples and the scripts behind them. The look is a choice for each film; the taste is constant.
 
 **Read [references/taste.md](references/taste.md) before you choose a look, and run its 60-second check before you show anything.** It is the part that most decides whether the work is accepted.
+
+The products: **Lightning** turns text into speech, **Pulse** turns speech into text, **Atoms** is the platform for voice agents (say "voice agents" in public), **Electron** is the language model behind them, **Hydra** is speech to speech.
 
 ## Six rules that are never traded away
 
@@ -35,13 +37,13 @@ If they asked for speed or gave a full brief, skip the questions, state your ass
 
 **5. Build.** Pick the nearest example and start a project:
 ```bash
-bash scripts/new_project.sh <folder> <example>     # run with no arguments to list the examples
+bash scripts/new_project.sh <folder> <example>     # scripts/ is in this skill folder; no arguments lists the examples
 ```
-[examples/README.md](examples/README.md) says which run as they are and which are patterns to copy from. Building notes: [references/hyperframes-build.md](references/hyperframes-build.md). Keep films in the person's own folder, never inside this skill.
+[examples/README.md](examples/README.md) says which run as they are and which (`examples/patterns/`) are finished films to copy parts from. Building notes: [references/hyperframes-build.md](references/hyperframes-build.md). Keep films in the person's own folder, never inside this skill.
 
-**6. Check.** `npx hyperframes check`, stills at every beat plus the first and last frame, `scripts/sheet.sh` on the render, then the reviewer. Search [references/gotchas.md](references/gotchas.md) when something looks wrong.
+**6. Check.** `npx hyperframes check` (it cannot see text drawn on a canvas), full-size stills at every beat plus the first and last frame, `scripts/sheet.sh` on the render, then the reviewer. If its fixes change the look, have it look once more. Search [references/gotchas.md](references/gotchas.md) when something looks wrong.
 
-**7. Deliver.** `bash scripts/export.sh <project> <out_base>` writes a 4K file for upload and a small one for chat. One heavy render at a time. Say what you verified, what is staged and which claims they must check. Then offer the caption.
+**7. Deliver.** `bash scripts/export.sh <project> <out_base>` writes a 4K file for upload and a small one for chat, in the film's own shape. One heavy render at a time. Say what you verified, what is staged and which claims they must check. Then offer the caption.
 
 ## Which recipe
 
@@ -49,16 +51,16 @@ Storyboards, timings and corrections for each are in [references/video-recipes.m
 
 | They want | Recipe | Start from |
 |---|---|---|
-| A product or feature launch | 1 launch film | `entities-launch`, `kinetic-collage-launch` |
+| A product or feature launch | 1 launch film | `launch-film`; scenes from `entities-launch`, `kinetic-collage-launch` |
 | A concept made clear | 2 diagram explainer | `concept-explainer` |
 | "Why we exist", few words, mood | 3 brand film | `scripts/dust.py` + large type |
 | A real agent on a real call, or two agents | 4 live call | `agent-call-rings` + `scripts/live_call.py` |
 | A recorded call shown on a phone | 5 phone call | `hand-phone-call`, `call-with-live-transcript` |
 | Voice cloning | 6 voice clone | `pixel-phone-voice-clone`, `voice-clone-quiz` |
-| "Can you tell which one?" | 7 blind comparison | structure in the recipe |
+| "Can you tell which one?" | 7 blind comparison | the recipe (no fixed look) |
 | Hard sentences, a dare to comment | 8 hardest sentence | `hardest-sentence-cards` |
 | Speech to text on fast or messy speech | 9 live transcription | `split-live-transcript`, `short-words-stt` |
-| A number, a chart, a result | 10 number animation | `number-bars` |
+| A number, a chart, a result | 10 number animation | `number-bars`, `number-grid` |
 | A GIF for a quote post | 11 dot-word GIF | `dot-word-gif`, `scripts/gif.sh` |
 | A podcast intro, captions on a person | 12 speaker edit | `speaker-captions` |
 | "Copy this video, our brand" | 13 reference remake | `remake-kit/` |
@@ -72,7 +74,7 @@ Nothing fits? Take the taste and the workflow, invent the picture, and show a st
 
 ## Captions for the post
 
-First line: one clear statement or question, no "In this video". Then the concrete problem or what to listen for, then one line of call to action. No hype words, no emoji strings. Do not reveal the result or the model names unless asked; put the product link in the first reply. Offer a shorter X version. Say "banking and finance", not "BFSI". If the `smallest-copy-style-guide` skill is installed, use it.
+First line: one clear statement or question, no "In this video". Then the concrete problem or what to listen for, then one line of call to action. No hype words, no emoji strings. Do not reveal the result or the model names unless asked; put the product link in the first reply. Offer a shorter X version. Write "banking and finance" in full. If the `smallest-copy-style-guide` skill is installed, use it.
 
 ## Keys and privacy
 
@@ -81,7 +83,9 @@ Keys arrive in chat. Pass them inline as environment variables for one command; 
 ## What is here
 
 - `references/`: `taste.md`, `styles.md` (looks and colours), `design-system.md` (type, colour and layout values), `video-recipes.md`, `audio-pipeline.md`, `hyperframes-build.md`, `reference-remake-agents.md`, `gotchas.md`, `inspiration.md`.
-- `scripts/`: each file explains itself in its first lines. Voice and text: `smallest_tts.py`, `smallest_stt.py`, `clone_voice.py`, `elevenlabs_tts.py`, `placeholder_tts.sh`, `live_call.py`. Data for films: `call_data.py`, `words_and_envelope.py`, `envelope.py`, `spectrum.py`, `build_transcript.py`. Footage: `tighten_pauses.py`, `enhance_footage.py`, `screen_replace.py`, `hand_plate.py`, `hand_track.py`, `phone_quad.py`, `person_matte.swift`, `vhs_look.py`, `dust.py`. Delivery: `new_project.sh`, `sheet.sh`, `strobe_check.py`, `export.sh`, `gif.sh`.
+- `scripts/`: each file explains itself in its first lines. Run the Python ones with `~/.venvs/films/bin/python`; if that is missing, create it:
+  `python3 -m venv ~/.venvs/films && ~/.venvs/films/bin/pip install numpy scipy pillow opencv-python-headless soundfile websockets requests`.
+  Voice and text: `smallest_tts.py`, `smallest_stt.py`, `clone_voice.py`, `elevenlabs_tts.py`, `placeholder_tts.sh`, `live_call.py`. Data for films: `call_data.py`, `words_and_envelope.py`, `envelope.py`, `spectrum.py`. Footage: `tighten_pauses.py`, `screen_replace.py`, `hand_plate.py`, `phone_quad.py`, `person_matte.swift`, `vhs_look.py`, `dust.py`. Delivery: `new_project.sh`, `sheet.sh`, `stitch.sh`, `strobe_check.py`, `export.sh`, `gif.sh`.
 - `assets/`: Aeonik Pro (licensed to Smallest, internal use), logos, grain, `gradient-bg.js`, `halftone.js`, neutral 3D object tiles.
 - `remake-kit/`: the builder and reviewer agent loop with its comparison script.
 

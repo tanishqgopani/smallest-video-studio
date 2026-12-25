@@ -8,7 +8,7 @@ Writes (all at 1920x1080):
   sky.jpg           a clean background with the hand + phone painted out (for an opening/context screen)
   screen.json       screen corners, a CSS matrix3d that maps a 390x844 iOS screen onto the glass, a dark backing polygon,
                     and the x-extents of hand+phone on the frame's top/bottom rows (so a thin outline frame can pass 'behind' them)
-Generate the plate with the reference photo as an image reference, quality high, 4k (see references/video-recipes.md, recipe 8).
+Generate the plate with the reference photo as an image reference, quality high, 4k (see references/video-recipes.md, recipe 5).
 Needs: numpy, pillow, opencv-python-headless.
 """
 import argparse, json, os

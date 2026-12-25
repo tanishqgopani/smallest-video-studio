@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- A launch film made of one word, 17 s, silent, flat white. It opens on the problem (no title, no logo), shows it going wrong in place,
+     names the feature, then replays the same moment going right. The big word never leaves the centre, so the eye never has to search.
+     Edit BEATS. With a voiceover, set each "t" to the moment its first word is spoken (scripts/smallest_stt.py gives the times) and add the <audio>.
+     The sample is a real Pulse case: "the suite, please" came back as "sweet" without keyword boosting and "suite" with it. Use only cases you have run. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Aeonik"; font-weight: 400; src: url("assets/fonts/aeonikpro-regular.otf") format("opentype"); }
+  @font-face { font-family: "Aeonik"; font-weight: 500; src: url("assets/fonts/aeonikpro-medium.otf") format("opentype"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; } html, body { width: 1920px; height: 1080px; overflow: hidden; background: #fff; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #fff; color: #0b0d12; font-family: "Aeonik", sans-serif; text-align: center; }
+  .lead { position: absolute; left: 0; right: 0; top: 284px; font-size: 76px; line-height: 92px; letter-spacing: -.03em; color: #5b6477; opacity: 0; }
+  .slot { position: absolute; left: 0; right: 0; top: 404px; height: 392px; overflow: hidden; }
+  .big { position: absolute; left: 0; right: 0; top: 0; line-height: 372px; font-weight: 500; letter-spacing: -.05em; white-space: nowrap; }
+  #logo { position: absolute; left: 50%; top: 498px; width: 640px; margin-left: -320px; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="17" data-width="1920" data-height="1080">
+  <div id="leads" data-layout-allow-overlap></div><div class="slot" id="slot" data-layout-allow-overflow data-layout-allow-overlap></div>
+  <img id="logo" src="assets/logo_black.png" alt="smallest.ai" />
+</div>
+<script>
+  /* t = when it lands. lead = small line above, big = the line in the middle (left out = the last one stays). One thought at a time, held long enough to read. */
+  const INK = "#0b0d12", WRONG = "#d6336c", BLUE = "#2563eb";
+  const BEATS = [
+    { t: 0, lead: "The caller said", big: "suite", size: 400, col: INK },
+    { t: 2.4, lead: "The voice agent heard", big: "sweet", size: 400, col: WRONG },
+    { t: 5.2, lead: "Now you can tell it", big: "which words matter.", size: 200, col: INK },
+    { t: 8.2, lead: "Introducing", big: "Keyword boosting", size: 226, col: BLUE },
+    { t: 11.2, lead: "The caller said", big: "suite", size: 400, col: INK },
+    { t: 12.7, lead: "The voice agent heard", big: "suite", size: 400, col: BLUE }];
+  const END = 14.9, TOTAL = 17, tl = gsap.timeline({ paused: true }), $ = (id) => document.getElementById(id);
+  const mk = (cls, text, to) => { const e = document.createElement("div"); e.className = cls; e.textContent = text; to.append(e); return e; };
+  let L = null, B = null;
+  BEATS.forEach((q, i) => {
+    const l = mk("lead", q.lead, $("leads")), b = q.big && mk("big", q.big, $("slot"));
+    if (b) { b.style.fontSize = q.size + "px"; b.style.color = q.col; }
+    if (i === 0) { gsap.set(l, { opacity: 1 }); }                                             /* frame 0 is the thumbnail: already complete */
+    else {
+      tl.to(L, { opacity: 0, duration: .16 }, q.t - .16).to(l, { opacity: 1, duration: .16 }, q.t);
+      if (b) { tl.to(B, { yPercent: -106, duration: .5, ease: "power3.inOut" }, q.t + .1).fromTo(b, { yPercent: 106 }, { yPercent: 0, duration: .5, ease: "power3.inOut" }, q.t + .1); }
+    }
+    L = l; B = b || B;
+  });
+  tl.to(L, { opacity: 0, duration: .2 }, END - .2).to(B, { yPercent: -106, duration: .5, ease: "power3.inOut" }, END - .2).to("#logo", { opacity: 1, duration: .3 }, END + .25).set({}, {}, TOTAL);
+  window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

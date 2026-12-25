@@ -10,7 +10,7 @@ Rules that came out of use:
    Premade voices work on free: Sarah EXAVITQu4vr4xnSDxMaL (premium female read, calm),
    Alice Xb7hH8MSUJpSbSDYk0k2, Matilda XrExE9yKIg1WjnnlVkGX, Bella hpp4J3VqNfWAUOO0d1Us, Eric cjVigY5qzO86Huf0OWal.
  * Settings used: model eleven_multilingual_v2, stability 0.5, similarity_boost 0.75, style 0.18, speaker boost on.
- * ElevenLabs reads continuously, so silencedetect finds few pauses; get word times with a transcriber (hyperframes transcribe).
+ * ElevenLabs reads continuously, so silencedetect finds few pauses; get word times with Pulse (smallest_stt.py).
 """
 import argparse, json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(__file__))

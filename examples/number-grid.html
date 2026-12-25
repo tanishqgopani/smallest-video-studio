@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- Before and after of ONE measure, vertical, silent. Sample numbers. Choose a column count that divides both numbers.
+     One square = one call in the hour. The team fills 2 rows of 20 (40); the agent recolours them and fills the grid to 13 rows (260 in all, not 40 + 260). -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Aeonik"; font-weight: 400; src: url("assets/fonts/aeonikpro-regular.otf") format("opentype"); }
+  @font-face { font-family: "Aeonik"; font-weight: 500; src: url("assets/fonts/aeonikpro-medium.otf") format("opentype"); }
+  * { margin: 0; padding: 0; } html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #fff; }
+  #root { position: relative; } canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .preload { position: absolute; opacity: 0; font-family: "Aeonik"; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="11.4" data-width="1080" data-height="1920">
+  <canvas id="cv" width="2160" height="3840"></canvas><span class="preload">0<b style="font-weight:500">0</b></span>
+  <img id="grain" src="assets/grain.png" alt="" style="position:absolute;left:0;top:0;width:2px;height:2px;opacity:0" />
+  <img id="logo" src="assets/logo_white_tight.png" alt="" style="position:absolute;left:310px;width:460px;top:0;opacity:0" />
+</div>
+<script>
+  const TOTAL = 11.4, COLS = 20, ROWS = 13, N = COLS * ROWS, TEAM = 40, P = 46, S = 39, X = 84, Y = 962;
+  const B0 = 2.9, FILL = 1.9, B1 = B0 + FILL, OPEN = 7.7;
+  const INK = "#0b0d12", DIM = "#5b6477", GREY = "#aeb6c4";
+  const g = document.getElementById("cv").getContext("2d"); g.scale(2, 2);
+  const grain = document.getElementById("grain"), logo = document.getElementById("logo");
+  const cl = (v) => Math.max(0, Math.min(1, v)), out = (v) => 1 - Math.pow(1 - cl(v), 3), io = (v) => { v = cl(v); return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+  const born = (i) => i < TEAM ? B0 + i * .006 : B0 + .3 + (i - TEAM + .5) / (N - TEAM) * (FILL - .3);      /* when square i turns blue */
+  /* the brand blue, laid over the whole frame; the squares are windows onto it, and at the end it fills the frame */
+  function blue(t) {
+    const G = g.createLinearGradient(0, 0, 0, 1920);
+    [[0, "#abc7fe"], [.2, "#8babf5"], [.5, "#4572e4"], [.78, "#3163df"], [1, "#3d6ee3"]].forEach(([p, c]) => G.addColorStop(p, c));
+    g.fillStyle = G; g.fillRect(0, 0, 1080, 1920);
+    [[300 + 260 * Math.sin(t * .55), 1050 + 90 * Math.cos(t * .4), 620, "139,171,245", .5], [800 + 220 * Math.cos(t * .5), 1480 + 120 * Math.sin(t * .45), 680, "38,82,205", .55]].forEach(([x, y, r, c, a]) => {
+      const R = g.createRadialGradient(x, y, 0, x, y, r); for (let i = 0; i <= 8; i++) R.addColorStop(i / 8, `rgba(${c},${a * Math.pow(Math.cos(i / 8 * Math.PI / 2), 2)})`);
+      g.fillStyle = R; g.fillRect(0, 0, 1080, 1920);
+    });
+  }
+  function text(s, x, y, size, weight, col, track, a = 1) { if (a <= 0) a = 0; g.globalAlpha = cl(a); g.fillStyle = col; g.font = `${weight} ${size}px "Aeonik"`; g.letterSpacing = track + "px"; g.fillText(s, x, y); const w = g.measureText(s).width; g.globalAlpha = 1; return w; }
+  function draw(t) {
+    g.globalAlpha = 1; g.fillStyle = "#fff"; g.fillRect(0, 0, 1080, 1920);
+    let done = 0; for (let i = 0; i < N; i++) if (t >= born(i)) done++;
+    /* words */
+    const sw = B0 - .45;
+    const bye = 1 - (t - OPEN - .15) / .35;                              /* the words are gone before the blue reaches them */
+    text("Last quarter,", X, 290, 64, 400, DIM, -1.6, 1 - (t - sw) / .25);
+    text("our support team answered", X, 364, 64, 400, DIM, -1.6, 1 - (t - sw) / .25);
+    text("With the voice agent, it’s", X, 364, 64, 400, DIM, -1.6, Math.min(bye, (t - sw - .25) / .3));
+    const num = String(Math.max(TEAM, done)); g.font = '500 470px "Aeonik"'; g.letterSpacing = "-9px";
+    text(num, X + g.measureText(num).actualBoundingBoxLeft, 756, 470, 500, INK, -9, bye);
+    const w = text("calls an hour", X, 868, 64, 400, INK, -1.6, bye);
+    text(", up from 40", X + w, 868, 64, 400, DIM, -1.6, Math.min(bye, (t - B1 - .35) / .35));
+    /* the team's hour */
+    for (let i = 0; i < TEAM; i++) {
+      const e = out((t + 1.2 - i * .02) / .3), s = S * (.5 + .5 * e), x = X + (i % COLS) * P + (S - s) / 2, y = Y + Math.floor(i / COLS) * P + (S - s) / 2;
+      if (e > 0) { g.globalAlpha = e; g.fillStyle = GREY; g.fillRect(x, y, s, s); g.globalAlpha = 1; }
+    }
+    /* the agent's hour */
+    if (t > B0) {
+      const close = io((t - OPEN) / .5), grow = io((t - OPEN - .25) / 1.05);
+      g.save(); g.beginPath();
+      for (let i = 0; i < N; i++) {
+        const e = out((t - born(i)) / .3); if (e <= 0) continue;
+        const s = (i < TEAM ? S : S * (.5 + .5 * e)) + (P - S + .6) * close; g.rect(X + (i % COLS) * P + (S - s) / 2, Y + Math.floor(i / COLS) * P + (S - s) / 2, s, s);
+      }
+      if (grow > 0) { const o = 3.8, R0 = X + COLS * P - o + .6, B2 = Y + ROWS * P - o + .6, l = (X - o) * (1 - grow), tp = (Y - o) * (1 - grow), r = R0 + (1080 - R0) * grow, b = B2 + (1920 - B2) * grow; g.rect(l, tp, r - l, b - tp); }
+      g.clip(); blue(t);
+      if (grain.complete && grain.naturalWidth) { g.globalCompositeOperation = "overlay"; g.globalAlpha = .22 * grow; g.fillStyle = g.createPattern(grain, "repeat"); g.fillRect(0, 0, 1080, 1920); } g.restore();
+    }
+    logo.style.opacity = out((t - OPEN - 1.15) / .5);
+  }
+  logo.style.top = "890px";
+  const tl = gsap.timeline({ paused: true }), C = { t: 0 };
+  tl.to(C, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(C.t) }, 0);
+  document.fonts.ready.then(() => draw(C.t)); draw(0);
+  window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

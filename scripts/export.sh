@@ -2,11 +2,14 @@
 # Delivery files from a HyperFrames project. One heavy render at a time: several at once can run the machine out of memory.
 #   export.sh project_dir out_base [fps] [master]
 # Writes out_base-4k.mp4 (best quality, for upload) and out_base-share.mp4 (under ~28 MB, for chat).
-# RES=portrait-4k for 9:16, RES=square-4k for 1:1, RES=native for any other shape (4:5): author those at the size you deliver.
+# The 4K size follows the shape of the film: 16:9, 9:16 and 1:1 are raised to 4K; any other shape (4:5) renders at its own size, so author
+# those at the size you deliver. RES=native|landscape-4k|portrait-4k|square-4k overrides.
 # "master" adds out_base-master.mov (ProRes 422 HQ). For green screen or transparency see "Alpha" in references/hyperframes-build.md.
 set -e
 P=$1; O=$2; F=${3:-30}
-SIZE=(); [ "${RES:-landscape-4k}" != native ] && SIZE=(--resolution "${RES:-landscape-4k}")
+W=$(grep -oE 'data-width="[0-9]+"' "$P/index.html" | head -1 | tr -dc 0-9); H=$(grep -oE 'data-height="[0-9]+"' "$P/index.html" | head -1 | tr -dc 0-9)
+[ -n "$RES" ] || { if [ $((W*9)) = $((H*16)) ]; then RES=landscape-4k; elif [ $((W*16)) = $((H*9)) ]; then RES=portrait-4k; elif [ "$W" = "$H" ]; then RES=square-4k; else RES=native; fi; }
+SIZE=(); [ "$RES" != native ] && SIZE=(--resolution "$RES")
 npx hyperframes render "$P" -o "$O-4k.mp4" --fps "$F" ${SIZE[@]+"${SIZE[@]}"} --quality high --crf 12 --video-frame-format png --quiet
 [ "$4" = master ] && npx hyperframes render "$P" -o "$O-master.mov" --fps "$F" --format mov --prores-profile hq --video-frame-format png --quiet
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$O-4k.mp4")

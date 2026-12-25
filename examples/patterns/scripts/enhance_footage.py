@@ -1,4 +1,6 @@
-"""Enhance the raw phone clip: lock exposure per frame (kills flicker + AE pumping + screen-dim swing),
+"""PATTERN, tuned to one clip: first set the two crop boxes in chan_stats(), the screen mask below and DUR to your own footage.
+  enhance_footage.py in.mp4 out.mp4 [seconds] [hold_frames]      Needs ffmpeg, numpy.
+Steady a phone clip: lock exposure per frame (kills flicker + AE pumping + screen-dim swing),
 temporal denoise, cool premium grade, sharpen, and prepend a 2s hold so the call timer matches the audio."""
 import subprocess, sys, json, re, numpy as np
 V = sys.argv[1]; OUT = sys.argv[2]

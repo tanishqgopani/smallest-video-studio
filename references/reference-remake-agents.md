@@ -39,7 +39,7 @@ For a shot of 3-15 s that has to be excellent. It costs far more than building i
 4. Run the Workflow tool with `scriptPath: remake-kit/build-review.workflow.js` and `args: {root, what, reference, checklist}`. The builder maps, makes a still, builds and compares; the reviewer looks at frames and approves at 8.5 or sends numbered fixes. Three rounds at most.
 5. No Workflow tool? Do the same with two agents by hand: a builder, then a reviewer who gets the files but not the builder's opinion.
 
-Long films: split into parts that start and end on the same frame, build each as its own composition, join with `examples/waveform-transcript/stitch.sh`.
+Long films: split into parts that start and end on the same frame, build each as its own composition, join with `scripts/stitch.sh`.
 
 ## 3D product shots
 

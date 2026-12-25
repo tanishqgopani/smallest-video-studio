@@ -2,6 +2,8 @@
 
 What separates a film that ships on the first or second round from one that goes back six times. Every line here came from a real correction. Read it before choosing a look, and again before you show anything.
 
+**If another file here disagrees with this one, this one wins.** The films in `examples/patterns/` are older than some of these rules: take their timing and construction, not their shadows, fades or labels.
+
 The short version: **one idea per frame, real material, big calm type, nothing that glows, nothing that wiggles, and every picture says what the voice is saying.**
 
 ## How to work
@@ -23,13 +25,13 @@ The short version: **one idea per frame, real material, big calm type, nothing t
 - **Minimal means fewer elements, not smaller ones.** Take things away, then make what is left bigger. Two or three elements with open space beat eight neat ones.
 - **One focal point per frame.** If two things ask to be looked at, cut one or dim it.
 - **Main text is big and the levels are obvious.** Headline, then one supporting size. If a font change flattens the difference, re-fit the sizes.
-- **The logo is clearly visible:** 280-320 px wide on a 1920 frame, tight crop, in a clear spot of its own, once. A tiny logo and a logo shown twice were both sent back.
+- **The logo is clearly visible:** 280-320 px wide on a 1920 frame, tight crop, in a clear spot of its own. A small corner logo (about 250 px) through the film plus one on the end card is fine; two on screen together is not.
 - **No shadows and no glows** on text, cards or devices. They date the frame and make it look generated.
-- **No decoration around words:** no capsule labels, tracked capitals, underlines, boxed corners, code-style brackets, or data as wallpaper.
+- **No decoration around words:** no capsule labels, tracked capitals, underlines, boxed corners, code-style brackets, or data as wallpaper. (One exception: the word chips in the hardest-sentence cards, where the chip is the point.)
 - **No game-show styling:** level counters, progress bars, stamps, scorecards, flashing screens.
 - **Avoid the generated look:** soft gradients with blur-in text and glowing waveforms, glass cards, generic app panels, stock or cut-out faces, chrome spheres, laboratory rings and lenses. If a frame could belong to any AI company, it is not done.
 - **Drifting specks read as snow.** Brand dust is grains that gather into sound figures and answer the voice (`scripts/dust.py`).
-- **Colour is restrained.** White or near-black leads; blue is a normal, clear blue, not navy; one gradient at a time. Two sides of a comparison get a colour each; the background does not.
+- **Colour is restrained.** White or near-black leads; blue is a normal, clear blue, not navy; one gradient at a time. Two sides of a comparison get a colour each; the background does not. Orange and red-orange are accents (one side of a call, one dot), never a wash.
 - **Dark means dark grey or flat near-black** (`#1e1f22`, `#0a0a0a`), not black with coloured haze.
 - **Nothing touches or crosses the frame edge** by accident: check first and last frames, long words, chart baselines.
 - **Type:** Aeonik Regular and Medium (both bundled; Bold if you have it), one family, tight line height (about .95 for display). No script or handwriting faces in brand work, no big serif italics dropped in for flavour. A tiny connector word beside a huge one breaks the line; keep one size and use weight.

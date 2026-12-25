@@ -1,6 +1,6 @@
 # Video recipes
 
-What each kind of film needs, in the order it plays, with the corrections that shaped it. Times are seconds in the finished film. Example names are in `examples/`; start one with `scripts/new_project.sh`.
+What each kind of film needs, in the order it plays, with the corrections that shaped it. Times are seconds in the finished film. Example names are in `examples/` or `examples/patterns/` (finished films to copy parts from); start one with `scripts/new_project.sh`. `PY` below is the Python environment from the README: `PY=~/.venvs/films/bin/python`.
 
 Contents: 1 launch film · 2 diagram explainer · 3 brand film · 4 live call · 5 phone call · 6 voice clone · 7 blind comparison · 8 hardest sentence · 9 live transcription · 10 number animation · 11 dot-word GIF · 12 speaker edit · 13 reference remake · 14 logo outro · 15 VHS finish · 16 screen replacement · 17 overlay · 18 illustrated scene
 
@@ -8,10 +8,10 @@ Contents: 1 launch film · 2 diagram explainer · 3 brand film · 4 live call ·
 
 **Shape:** the problem in one sentence a user would recognise → "Introducing <product>, our <category>, now <what changed>" → the feature shown working → one supporting feature → "Start building with <product> today." → logo.
 
-- Two built versions: `entities-launch` (statements, poster rows, dictionary card) and `kinetic-collage-launch` (words flying past in depth, objects on tiles, mosaic wipe, halftone, iris).
+- Start from `launch-film`: runs as it is, 17 s, one word in the middle that goes wrong and then right. Bigger films to borrow scenes from: `entities-launch` (statements, poster rows, dictionary card) and `kinetic-collage-launch` (words flying past in depth, objects on tiles, mosaic wipe, halftone, iris).
 - Let one thought leave completely before the next arrives. "Introducing X" lands as one block, not letter by letter, and holds 3 s or more.
 - Show a failure as the call itself breaking (the line snaps, the caller goes), not as a red cross.
-- The demo is the product's own audio with the line on screen as large plain type and one thin waveform. No glass card, no "demo audio" tag, no voice label.
+- The demo is the product's own audio with the line on screen as large plain type and one thin waveform. No glass card, no tag or voice label over it; credit the voice at the end.
 - Do not talk over the demo.
 
 ## 2. Diagram explainer (30-60 s)
@@ -33,7 +33,7 @@ Why the company exists. Few words, large, dark, close to silence.
 
 - Lines typed one at a time in Aeonik on flat near-black. Behind them, brand dust: grains that gather into sound figures and answer the voice.
 ```bash
-python3 scripts/dust.py voice.wav --cues 0,4.2,9.8 --out assets/dust.mp4 --still 31.0-32.4
+$PY scripts/dust.py voice.wav --cues 0,4.2,9.8 --out assets/dust.mp4 --still 31.0-32.4
 ```
 - Two or three bursts of hard-cut archive photographs (6-10 pictures, 3-5 frames each) where the words need the world: people talking, telephones, crowds. Use public-domain or free-licence sources (Prelinger Archives, NASA, Library of Congress, StockSnap) and keep a list of them. Whole photographs only, no cut-out faces.
 - One line gets real stillness: everything stops (`--still`).
@@ -58,20 +58,20 @@ A real agent on a real call, or two agents against each other. This is the stron
 
 **Show it**: `agent-call-rings`
 ```bash
-python3 scripts/call_data.py --side "Ava=take/agent.wav" --side "Daniel=take/caller.wav" --events take/events.json --offset 3 --out assets/data.js
+$PY scripts/call_data.py --side "Ava=take/agent.wav" --side "Daniel=take/caller.wav" --events take/events.json --offset 3 --out assets/data.js
 ```
-Two dust rings (empty inside, no text in them), one transcript in time order that scrolls and fades at the top, tool calls as one quiet line. Under each name say what it is: live agent, scripted caller. A question over the first seconds works better than a title.
+(`pair` calls write `a.wav` and `b.wav`.) Two dust rings (empty inside, no text in them), one transcript in time order that scrolls and fades at the top, tool calls as one quiet line. Under each name say what it is: live agent, scripted caller. A question over the first seconds works better than a title.
 
 ## 5. Phone call on a phone (45-120 s)
 
 - `hand-phone-call`: a photographed hand holds the phone, a thin white frame runs behind it, light type. `call-with-live-transcript`: phone on a dark desk, transcript card beside it.
-- **Plate:** generate at the model's highest quality and 4K from a real reference photo, with a flat green or blue screen (image models garble interface text). Default quality looks like stock. Pick the take whose hand looks real.
+- **Plate:** generate at the model's highest quality and 4K from a real reference photo, with a flat screen, **green** for `hand_plate.py` (over a blue-sky background), **blue** for `phone_quad.py` (image models garble interface text). Default quality looks like stock. Pick the take whose hand looks real.
 - **Screen:** draw the iOS call screen in HTML with its status bar and warp it on with `matrix3d`: `scripts/hand_plate.py` for a hand, `scripts/phone_quad.py` for a phone lying flat.
-- **The hand stays a still photograph.** AI video of the hand looked wrong. Cut the hand out and let the background gradient move behind it.
+- **The hand stays a still photograph.** AI video of the hand looked wrong. Cut the hand out and let the background gradient move behind it. (The pattern film still plays a hand video: use `photo_keyed.png` in its place.)
 - The phone sits on the centre line. Left column transcript, right column details, same top and bottom, nothing touching the frame.
 - **Open loop:** a question over the running call, then "Resolved 0 of 5" with the five items listed. Each closes on the exact line that fixes it. A money counter and a call clock were both rejected as pointless.
 - Transcript: words on the spoken time; IDs and amounts arrive digit by digit, then fold into the written form. Highlight in black weight or deep navy, never pale blue on sky.
-- Indian call: Indian names, Indian voices, "Haan, one sec", ₹ with Indian grouping. "NACH" is the word most often misheard; make six takes.
+- Indian call: Indian names, Indian voices, "Haan, one sec", ₹ with Indian grouping. "NACH" (the automatic debit mandate) is the word most often misheard; make six takes.
 
 ## 6. Voice clone (20-40 s)
 
@@ -81,7 +81,7 @@ Two dust rings (empty inside, no text in them), one transcript in time order tha
 
 ## 7. Blind comparison ("which sounds more natural?")
 
-No house look exists for this: the ones tried first (cassette, player cards with stock faces, an A/B/C score board, grey karaoke type) were rejected. Ask for a reference post, or draw from the film's own subject. The **structure** that went through:
+No house look exists for this. Ask for a reference post, or draw the picture from the film's own subject; avoid cassettes, player cards with stock faces, score boards and karaoke type. The **structure** that went through:
 
 1. Start directly with audio. No intro.
 2. Voice A, B, C: the same script, the same loudness, about 12 s each, a plain letter on screen. Do not reorder clips to help anyone.
@@ -109,9 +109,9 @@ The narrator is not one of the contestants and is slightly quieter than them; me
 
 ## 10. Number animation (5-10 s)
 
-`number-bars`. One idea. Blocks land, the number counts above, the label sits below the line. No headline, no note, no circle behind it, the baseline ends inside the frame.
+One idea. `number-bars`: two amounts side by side; blocks land, the number counts above, the label sits below the line. `number-grid`: before and after of one measure; the same grid recolours and fills, so 260 is 260, not 40 + 260. No title, no footnote, no circle behind it, the baseline ends inside the frame. If a bare number would mean nothing, use one short lead-in line ("Last quarter we answered") as part of the sentence. End on the logo.
 
-- Two amounts that do not add up stand side by side.
+- Two amounts that do not add up stand side by side. Before and after of the same thing share one shape.
 - Start with something already on screen at frame 0, and hold the last state for 2 s.
 - For ranked bars or lines keep every label the viewer needs on screen throughout; highlight in place instead of zooming in.
 
@@ -155,8 +155,8 @@ Read [reference-remake-agents.md](reference-remake-agents.md). In short: map eve
 ## 16. Screen replacement
 
 ```bash
-python3 scripts/screen_replace.py track plate.mp4 track.json            # look at track_check.jpg
-python3 scripts/screen_replace.py composite plate.mp4 track.json screen.mp4 out.mp4 --loop
+$PY scripts/screen_replace.py track plate.mp4 track.json            # look at track_check.jpg
+$PY scripts/screen_replace.py composite plate.mp4 track.json screen.mp4 out.mp4 --loop
 ```
 The plate needs a lit screen in a dark bezel, fingers off the glass. Match the plate's softness and grain (the script does both). For a loop, choose a plate that starts and ends in nearly the same pose.
 

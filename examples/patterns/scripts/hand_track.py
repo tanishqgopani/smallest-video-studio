@@ -1,5 +1,8 @@
 """Per-frame screen tracking for a green-screen hand video: matrix3d per frame + hand/phone x-extents on the frame rows.
-usage: python tools_track.py hand.mp4 out.json"""
+  hand_track.py hand.mp4 assets/track.js       -> window.TRACK = {fps, loop, frames} for examples/patterns/hand-phone-call.html
+Only for a hand that was really filmed; a photographed hand stays still (scripts/hand_plate.py). Green screen only.
+ROWS are the heights where the thin frame passes behind the hand. Needs opencv-python-headless, numpy."""
+ROWS = (300, 780)
 import sys, json, numpy as np, cv2
 cap = cv2.VideoCapture(sys.argv[1]); fps = cap.get(cv2.CAP_PROP_FPS); out = []
 def quad(img):
@@ -38,9 +41,9 @@ while True:
     b_, g_, r_ = [img[..., i].astype(int) for i in range(3)]
     fg = ~((b_ > r_ + 18) & (b_ > g_ - 5) & ((r_ + g_ + b_) / 3 > 110))
     cuts = []
-    for y in (300, 780):
+    for y in ROWS:
         xs = np.nonzero(fg[y, 132:1788])[0] + 132
         cuts.append([int(xs.min()) - 8, int(xs.max()) + 8] if len(xs) else [960, 960])
     out.append({"m": [round(v, 6) if abs(v) < 0.01 else round(v, 4) for v in mat(qe)], "c": cuts, "q": [[round(x, 1), round(y, 1)] for x, y in qe]})
-json.dump({"fps": fps, "frames": out}, open(sys.argv[2], "w"))
+open(sys.argv[2], "w").write("window.TRACK = " + json.dumps({"fps": fps, "loop": round(len(out) / fps, 4), "frames": out}) + ";\n")
 print(len(out), "frames at", fps)

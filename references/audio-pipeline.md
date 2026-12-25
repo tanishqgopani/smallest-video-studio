@@ -15,7 +15,7 @@ All Smallest endpoints use `Authorization: Bearer $SMALLEST_API_KEY`. Scripts in
 
 `POST /waves/v1/voice-cloning` (multipart): `displayName`, `file` (5–15 s, < 5 MB), `model=lightning-v3.1-pro`, `language`, `accent`, `tags`. Send the file with an explicit type (`-F "file=@x.wav;type=audio/wav"`) or you get `Invalid file type`. The response `data.voiceId` is used as `voice_id` with model `lightning_v3.1_pro`.
 
-**Consent:** only clone a speaker who agreed. For demos, clone a stock Lightning voice (original = stock voice, clone = same voice cloned) and word the reveal honestly ("original / clone"), not "real human". Sanity check a clone without listening: compare median F0 and spectral centroid of original vs clone clips (autocorrelation pitch); they should sit in the same range.
+**Consent:** only clone a speaker who agreed. The most convincing demo is a real person's own recording, with their consent. A cloned stock Lightning voice also works, but it sounds the same as the stock voice, so say so. Sanity check a clone without listening: compare median F0 and spectral centroid of original vs clone clips (autocorrelation pitch); they should sit in the same range.
 
 ## Pronunciation dictionaries
 
@@ -30,9 +30,9 @@ All Smallest endpoints use `Authorization: Bearer $SMALLEST_API_KEY`. Scripts in
 
 `POST /waves/v1/stt/?model=pulse&language=en&word_timestamps=true[&diarize=true]` with the raw bytes and the right `Content-Type`. Add `keywords=suite:2,NACH:2` to boost words it mishears (label the result). Send 16 kHz mono. Returns `transcription`, `words[{word,start,end,speaker}]`, `utterances[]`. Diarization worked cleanly for a two-speaker call (speaker 0 = agent, 1 = customer by who opens the call — label by reading the content).
 
-Timing quirks (found by measuring against the audio): word **ends** are stretched through the following pause; some **starts** are early inside the customer's hesitations. `scripts/build_transcript.py` fixes both with `silencedetect` (−40 dB, ≥0.25 s): snap a word start that lies inside a pause to the pause end; clamp an end that spans a pause to the pause start.
+Timing quirks (found by measuring against the audio): word **ends** are stretched through the following pause; some **starts** are early inside the customer's hesitations. `scripts/call_data.py` and `scripts/words_and_envelope.py` fix both. To fold spoken digits into a written ID, adapt `examples/patterns/scripts/build_transcript.py` (its rules are one sample call's). They use `silencedetect` (−40 dB, ≥0.25 s): snap a word start that lies inside a pause to the pause end; clamp an end that spans a pause to the pause start.
 
-Local alternative for timings: `npx hyperframes transcribe file.wav --model medium.en --json` (grep the `"type":"words"` line). Its mid-sentence times can drift by ~1 s on long clips — sanity-check against the audio.
+No Smallest key? `npx hyperframes transcribe file.wav --model medium.en --json` runs locally, but it has given wrong words on short clips and times up to 1 s off. Check it against the audio.
 
 ## ElevenLabs (narration only)
 
@@ -44,7 +44,7 @@ Only when the user has not supplied a voice key and cannot be reached. Label it 
 
 1. One text file per beat (a beat = one or two sentences) → `scripts/placeholder_tts.sh out_dir beat1.txt beat2.txt …` (macOS `say`, 24 kHz mono, trimmed). Check `volumedetect`.
 2. Phrase boundaries: `ffmpeg -i clip.wav -af silencedetect=noise=-38dB:d=0.14 -f null -` → speech segments between the silences; each segment is a phrase in the script.
-3. Word times inside a phrase: spread the words across the segment by character weight (`len(word)+1.5`). Good to ±0.1 s, enough for kinetic type. `examples/concept-explainer.html` has the `seg(clip, start, end, text)` helper.
+3. Word times inside a phrase: spread the words across the segment by character weight (`len(word)+1.5`). Good to ±0.1 s, enough for kinetic type. `examples/patterns/concept-explainer.html` has the `seg(clip, start, end, text)` helper.
 4. Envelopes for the narrator waveform and signal visuals: `scripts/envelope.py clips… --out assets/data.js`.
 5. When a key arrives, regenerate the clips with the same beat split, re-run steps 2–4, and update the `seg()` phrase boundaries and the `<audio>` durations; nothing else changes.
 

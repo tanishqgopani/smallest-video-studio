@@ -1,6 +1,6 @@
 # Languages cards: what a good shot plan looks like
 
-2.92 s, 16:9, one spoken line: "They speak a lot of different languages, dialects and accents." A row of three portrait cards on near-black; the centre card in colour, the side cards grey. Runs as it is, silent; put the voice line in `assets/vo.wav` and its word times in `WORDS`.
+2.92 s, 16:9, one spoken line: "They speak a lot of different languages, dialects and accents." A row of three portrait cards on near-black; the centre card in colour, the side cards grey. Runs as it is, silent; put the voice line in `assets/vo.wav`, uncomment the `<audio>` line, and set its word times in `WORDS`.
 
 | Time | Word | What happens |
 |---|---|---|

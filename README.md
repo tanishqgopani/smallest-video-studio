@@ -32,11 +32,12 @@ It asks for what is missing, shows you words and a still, then builds, reviews i
 
 | | For |
 |---|---|
-| Claude Code, Node 22 or newer, `ffmpeg`, Python 3 | everything (`npx hyperframes` downloads itself) |
+| Claude Code, Node 22 or newer, `ffmpeg`, Python 3, internet | everything (`npx hyperframes` downloads itself; the examples load GSAP from a CDN) |
 | `SMALLEST_API_KEY` | Lightning voices, Pulse transcripts, cloning, live agents |
 | `ELEVENLABS_API_KEY` | narration, optional |
 | Python packages below | data, tracking and footage scripts |
-| macOS | only `placeholder_tts.sh` and `person_matte.swift` |
+| macOS | only `placeholder_tts.sh`, `person_matte.swift` and some fonts in `languages-cards` |
+| A C compiler (`xcode-select --install` on a Mac) | only `dust.py` |
 | After Effects | only if you want an editable project |
 
 ```bash
@@ -63,4 +64,8 @@ Demos are the product's real output. No invented numbers or customers. No music 
 
 ## Rights
 
-`assets/fonts` is Aeonik Pro, a commercial typeface licensed to Smallest: use it for Smallest work only and do not pass it on. The logos belong to Smallest. The pixel fonts in `examples/pixel-phone-voice-clone` (Press Start 2P, Silkscreen) are under the SIL Open Font License; the flags are from flag-icons (MIT).
+- `assets/fonts` is Aeonik Pro, a commercial typeface by CoType Foundry, licensed to Smallest. Use it for Smallest work only. If you are not covered by that licence, delete the two files and set another font in the `@font-face` lines.
+- The logos belong to Smallest.
+- Press Start 2P and Silkscreen are under the SIL Open Font License; the flags are from flag-icons (MIT). Both licences are in `licenses/`.
+- The object tiles, the grain and the phone illustration were made for this skill, the pictures with image generation.
+- Names, companies, IDs and amounts in the examples are invented.

@@ -13,7 +13,7 @@ Each of these cost real time. Search for the symptom.
 
 ## Sound and timing
 
-- **Pulse word ends stretch over the following pause, and some starts are early**, by up to 0.35 s after a breath. Snap to the measured sound (`words_and_envelope.py`, `call_data.py`, `build_transcript.py` do).
+- **Pulse word ends stretch over the following pause, and some starts are early**, by up to 0.35 s after a breath. Snap to the measured sound (`words_and_envelope.py`, `call_data.py` do).
 - Send speech to Pulse as 16 kHz mono. 48 kHz files have made it repeat itself. `smallest_stt.py` converts.
 - Its segment-final words can be missing from the word list on some models; compare the list with the full text.
 - Whisper-style local transcription gave wrong words and times on short synthetic clips. Use Pulse, or `silencedetect` for phrases and character weight for words.
