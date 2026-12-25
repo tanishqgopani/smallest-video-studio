@@ -20,7 +20,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--text", required=True); ap.add_argument("--voice", required=True); ap.add_argument("--out", required=True)
 ap.add_argument("--model", default="eleven_multilingual_v2"); ap.add_argument("--style", type=float, default=0.18)
 a = ap.parse_args()
-key = (os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("XI_KEY")) or sys.exit("XI_KEY is not set")
+key = (os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("XI_KEY")) or sys.exit("ELEVENLABS_API_KEY is not set")
 os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
 mp3 = a.out + ".mp3"
 body = {"text": a.text, "model_id": a.model, "voice_settings": {"stability": 0.5, "similarity_boost": 0.75, "style": a.style, "use_speaker_boost": True, "speed": 1.0}}
